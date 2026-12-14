@@ -1,0 +1,1764 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SAADIA OS</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/tone@14.8.49/build/Tone.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Noto+Sans+Bengali:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-cream: #FFF9FB;
+      --bg-blush: #FFF0F6;
+      --rose-100: #FCE7F3;
+      --rose-200: #FBCFE8;
+      --rose-400: #F472B6;
+      --rose-600: #DB2777;
+      --rose-900: #831843;
+      --ink-dark: #2D1822;
+      --ink-muted: #6E4A5B;
+      --glass-bg: rgba(255, 255, 255, 0.78);
+      --glass-border: rgba(244, 114, 182, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      scroll-behavior: smooth;
+    }
+
+    body {
+      margin: 0;
+      background: radial-gradient(circle at 12% 10%, #FFE8F2 0%, #FFF9FB 42%, #FFF5F9 100%);
+      color: var(--ink-dark);
+      font-family: 'Plus Jakarta Sans', 'Tajawal', 'Noto Sans Bengali', sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-serif-editorial {
+      font-family: 'Cormorant Garamond', 'Tajawal', serif;
+    }
+
+    .font-bengali {
+      font-family: 'Noto Sans Bengali', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    .os-window {
+      background: var(--glass-bg);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--glass-border);
+      box-shadow: 0 18px 50px rgba(131, 24, 67, 0.07), 0 2px 10px rgba(219, 39, 119, 0.04);
+      border-radius: 24px;
+      transition: transform 0.28s ease, box-shadow 0.28s ease;
+    }
+
+    .os-window:hover {
+      box-shadow: 0 24px 60px rgba(131, 24, 67, 0.1), 0 4px 14px rgba(219, 39, 119, 0.06);
+    }
+
+    .os-card {
+      background: rgba(255, 255, 255, 0.9);
+      border: 1px solid rgba(251, 207, 232, 0.65);
+      border-radius: 18px;
+      transition: all 0.25s ease;
+    }
+
+    .os-card:hover {
+      border-color: rgba(244, 114, 182, 0.6);
+      transform: translateY(-2px);
+    }
+
+    .btn-rose {
+      background: linear-gradient(135deg, #EC4899 0%, #BE185D 100%);
+      color: #FFFFFF;
+      border: none;
+      transition: all 0.25s ease;
+      box-shadow: 0 8px 22px rgba(219, 39, 119, 0.24);
+    }
+
+    .btn-rose:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px rgba(219, 39, 119, 0.34);
+    }
+
+    .btn-pearl {
+      background: rgba(255, 255, 255, 0.92);
+      color: var(--rose-900);
+      border: 1px solid rgba(244, 114, 182, 0.4);
+      transition: all 0.22s ease;
+    }
+
+    .btn-pearl:hover {
+      background: #FFF0F6;
+      border-color: #EC4899;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 5s ease-in-out infinite;
+    }
+
+    @keyframes screenCrackShake {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      20% { transform: translate(-4px, 2px) rotate(-0.6deg); }
+      40% { transform: translate(4px, -2px) rotate(0.6deg); }
+      60% { transform: translate(-3px, -2px) rotate(-0.4deg); }
+      80% { transform: translate(3px, 2px) rotate(0.4deg); }
+      100% { transform: translate(0, 0) rotate(0deg); }
+    }
+
+    .shake-glitch {
+      animation: screenCrackShake 0.45s ease-in-out;
+    }
+
+    .crack-overlay {
+      background-image:
+        linear-gradient(115deg, transparent 48%, rgba(219, 39, 119, 0.45) 49.5%, transparent 51%),
+        linear-gradient(25deg, transparent 48%, rgba(131, 24, 67, 0.35) 49.5%, transparent 51%),
+        linear-gradient(72deg, transparent 49%, rgba(244, 114, 182, 0.4) 50%, transparent 51%);
+    }
+
+    .poem-word {
+      opacity: 0;
+      transform: translateY(6px);
+      transition: opacity 0.45s ease, transform 0.45s ease;
+      display: inline-block;
+      margin-inline-end: 0.28em;
+    }
+
+    .poem-word.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FFF5F9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #F9A8D4;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #EC4899;
+    }
+
+    .os-dock-item.active {
+      background: linear-gradient(135deg, #EC4899 0%, #BE185D 100%);
+      color: white;
+      box-shadow: 0 6px 16px rgba(219, 39, 119, 0.28);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-pink-200 selection:text-pink-950">
+
+  <!-- Ambient Winter & Petal Canvas -->
+  <canvas id="ambientCanvas" class="fixed inset-0 pointer-events-none z-0"></canvas>
+
+  <!-- BOOT / WELCOME OVERLAY -->
+  <div id="bootOverlay" class="fixed inset-0 z-50 flex items-center justify-center p-5 bg-gradient-to-br from-[#FFF9FB] via-[#FFEBF3] to-[#FCE7F3] transition-opacity duration-700">
+    <div class="max-w-xl w-full os-window p-8 sm:p-12 text-center relative overflow-hidden">
+      <div class="mx-auto mb-6 w-20 h-20 rounded-full bg-pink-50 border border-pink-200 flex items-center justify-center animate-float">
+        <svg viewBox="0 0 64 64" class="w-11 h-11 text-pink-600" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M32 28c-6-9-18-11-21-3-3 7 6 14 21 9 15 5 24-2 21-9-3-8-15-6-21 3z" fill="rgba(244,114,182,0.18)"/>
+          <circle cx="32" cy="31" r="4.5" fill="#EC4899" stroke="none"/>
+          <path d="M26 36c-3 6-8 10-12 12M38 36c3 6 8 10 12 12" stroke-linecap="round"/>
+          <path d="M32 14v5M18 19l3 3M46 19l-3 3" stroke-linecap="round"/>
+        </svg>
+      </div>
+
+      <p class="text-xs uppercase tracking-[0.28em] text-pink-600 font-semibold mb-3">SAADIA OS // EDITION 09.05</p>
+      <h1 class="text-2xl sm:text-3xl font-bold font-serif-editorial text-[#3A1626] leading-relaxed mb-3">
+        Welcome to the world whose sun revolves around Saadia.
+      </h1>
+      <p class="text-sm text-[#6E4A5B] mb-8" dir="rtl">
+        مرحباً بكِ في العالم الذي تدور شمسه حول سعدية.
+      </p>
+
+      <button id="bootEnterBtn" class="btn-rose px-7 py-3.5 rounded-full text-sm sm:text-base font-medium cursor-pointer inline-flex items-center gap-2.5">
+        <span>Click here, the loveliest coincidence in the universe</span>
+        <i data-lucide="arrow-right" class="w-4 h-4"></i>
+      </button>
+
+      <div id="bootDetectionBox" class="hidden mt-7 p-5 rounded-2xl bg-white/90 border border-pink-200 text-center">
+        <p class="text-xs uppercase tracking-widest text-pink-500 font-semibold mb-1.5">SYSTEM SCAN COMPLETE</p>
+        <p class="text-base sm:text-lg font-bold text-pink-900 mb-1">
+          The most beautiful soul on this planet has been detected. Certainty: 1000000%.
+        </p>
+        <p class="text-xs text-pink-700 mb-3" dir="rtl">
+          تم اكتشاف أجمل إنسانة على هذا الكوكب. نسبة التأكد: 1000000%.
+        </p>
+        <div class="w-full h-2 bg-pink-100 rounded-full overflow-hidden">
+          <div id="bootProgressBar" class="h-full bg-gradient-to-r from-pink-400 to-rose-600 w-0 transition-all duration-1000"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOP OS MENU BAR -->
+  <header class="fixed top-0 inset-x-0 z-40 bg-white/80 backdrop-blur-xl border-b border-pink-200/70">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-pink-500 to-rose-600 flex items-center justify-center text-white shrink-0 shadow-sm">
+          <svg viewBox="0 0 24 24" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 10c-2.5-4-8-4.5-9-1-1 3 3 6 9 4 6 2 10-1 9-4-1-3.5-6.5-3-9 1z"/>
+            <circle cx="12" cy="12" r="1.5" fill="currentColor"/>
+          </svg>
+        </div>
+        <div class="flex items-center gap-2 truncate">
+          <span class="font-semibold text-sm tracking-wide text-pink-950 hidden sm:inline">SAADIA OS</span>
+          <button id="secretNameBtn" title="Saadia" class="px-2.5 py-1 rounded-full bg-pink-50 hover:bg-pink-100 border border-pink-200 text-xs font-bold text-pink-800 cursor-pointer transition">
+            Saadia / سعدية
+          </button>
+        </div>
+      </div>
+
+      <nav class="hidden lg:flex items-center gap-1 bg-pink-50/80 p-1 rounded-full border border-pink-200/60">
+        <button data-app-filter="all" class="os-dock-item active px-3 py-1 rounded-full text-xs font-medium cursor-pointer transition" data-i18n="nav_all">All Apps</button>
+        <button data-app-filter="app-love" class="os-dock-item px-3 py-1 rounded-full text-xs font-medium text-pink-900 hover:bg-white/70 cursor-pointer transition">Love Calculator</button>
+        <button data-app-filter="app-memories" class="os-dock-item px-3 py-1 rounded-full text-xs font-medium text-pink-900 hover:bg-white/70 cursor-pointer transition">Memories</button>
+        <button data-app-filter="app-poetry" class="os-dock-item px-3 py-1 rounded-full text-xs font-medium text-pink-900 hover:bg-white/70 cursor-pointer transition">Poetry</button>
+        <button data-app-filter="app-universe" class="os-dock-item px-3 py-1 rounded-full text-xs font-medium text-pink-900 hover:bg-white/70 cursor-pointer transition">Universe</button>
+        <button data-app-filter="app-secrets" class="os-dock-item px-3 py-1 rounded-full text-xs font-medium text-pink-900 hover:bg-white/70 cursor-pointer transition">Secret Messages</button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <div class="flex items-center bg-pink-50 rounded-full p-0.5 border border-pink-200/70 text-[11px] font-semibold">
+          <button data-lang="en" class="lang-btn px-2 py-1 rounded-full bg-white text-pink-700 shadow-sm cursor-pointer">EN</button>
+          <button data-lang="bn" class="lang-btn px-2 py-1 rounded-full text-pink-900/70 hover:text-pink-900 cursor-pointer">BN</button>
+          <button data-lang="fr" class="lang-btn px-2 py-1 rounded-full text-pink-900/70 hover:text-pink-900 cursor-pointer">FR</button>
+          <button data-lang="ar" class="lang-btn px-2 py-1 rounded-full text-pink-900/70 hover:text-pink-900 cursor-pointer">AR</button>
+        </div>
+
+        <div class="flex items-center gap-1 bg-pink-50 border border-pink-200 rounded-full px-2.5 py-1">
+          <button id="musicToggleBtn" class="text-pink-700 hover:text-pink-900 cursor-pointer flex items-center gap-1 text-xs font-medium">
+            <i id="musicIcon" data-lucide="play" class="w-3.5 h-3.5"></i>
+            <span id="musicTrackLabel" class="hidden sm:inline max-w-[130px] truncate">Chopin: Nocturne</span>
+          </button>
+          <button id="musicNextBtn" title="Next Classical Piece" class="text-pink-500 hover:text-pink-800 cursor-pointer p-0.5">
+            <i data-lucide="skip-forward" class="w-3.5 h-3.5"></i>
+          </button>
+        </div>
+
+        <span id="osClock" class="hidden md:inline text-xs font-medium text-pink-900/70 tabular-nums">12:00</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE APP DOCK -->
+  <div class="lg:hidden fixed bottom-3 inset-x-3 z-40">
+    <div class="bg-white/90 backdrop-blur-xl border border-pink-200 rounded-2xl shadow-lg px-2 py-1.5 flex items-center justify-around gap-1 overflow-x-auto">
+      <button data-app-filter="all" class="os-dock-item active px-2.5 py-1.5 rounded-xl text-[11px] font-semibold whitespace-nowrap cursor-pointer" data-i18n="nav_all">All</button>
+      <button data-app-filter="app-love" class="os-dock-item px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-pink-900 whitespace-nowrap cursor-pointer">Love</button>
+      <button data-app-filter="app-memories" class="os-dock-item px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-pink-900 whitespace-nowrap cursor-pointer">Memories</button>
+      <button data-app-filter="app-poetry" class="os-dock-item px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-pink-900 whitespace-nowrap cursor-pointer">Poetry</button>
+      <button data-app-filter="app-universe" class="os-dock-item px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-pink-900 whitespace-nowrap cursor-pointer">Universe</button>
+      <button data-app-filter="app-secrets" class="os-dock-item px-2.5 py-1.5 rounded-xl text-[11px] font-semibold text-pink-900 whitespace-nowrap cursor-pointer">Secrets</button>
+    </div>
+  </div>
+
+  <!-- MAIN OS WORKSPACE -->
+  <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pt-20 pb-28 space-y-10">
+
+    <!-- HERO OS DESKTOP HEADER + LIVE COUNTERS -->
+    <section class="os-window p-6 sm:p-10 relative overflow-hidden">
+      <div class="grid lg:grid-cols-12 gap-8 items-center">
+        <div class="lg:col-span-7 space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-pink-50 border border-pink-200 text-xs font-semibold text-pink-700">
+            <span class="w-2 h-2 rounded-full bg-pink-500 animate-pulse"></span>
+            <span>SAADIA OS // 05 SEPTEMBER 2009 // BANGLADESH</span>
+          </div>
+          <h2 class="text-3xl sm:text-5xl font-bold font-serif-editorial text-[#3A1626] leading-tight" data-i18n="hero_title">
+            A Quietly Crafted World Built Around Saadia
+          </h2>
+          <p class="text-sm sm:text-base text-[#6E4A5B] leading-relaxed max-w-2xl" data-i18n="hero_subtitle">
+            Pink and white minimalism, Chopin and Beethoven piano pieces, Bengali and English verse, star constellations, and every detail she loves.
+          </p>
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button id="heroStartMusicBtn" class="btn-rose px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium inline-flex items-center gap-2 cursor-pointer">
+              <i data-lucide="music" class="w-4 h-4"></i>
+              <span data-i18n="btn_play_chopin">Play Classical Piano</span>
+            </button>
+            <a href="#app-secrets" class="btn-pearl px-5 py-2.5 rounded-full text-xs sm:text-sm font-medium inline-flex items-center gap-2">
+              <i data-lucide="sparkles" class="w-4 h-4"></i>
+              <span data-i18n="btn_explore_games">Games & Secret Vault</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-5 space-y-4">
+          <div class="os-card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-pink-700" data-i18n="age_label">Live Age Since September 5, 2009</span>
+              <i data-lucide="clock" class="w-4 h-4 text-pink-500"></i>
+            </div>
+            <div id="ageCounterGrid" class="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-3 gap-2 text-center">
+              <div class="bg-pink-50/70 rounded-xl p-2"><div id="ageY" class="text-lg font-bold text-pink-900 tabular-nums">0</div><div class="text-[10px] text-pink-700" data-i18n="unit_years">Years</div></div>
+              <div class="bg-pink-50/70 rounded-xl p-2"><div id="ageM" class="text-lg font-bold text-pink-900 tabular-nums">0</div><div class="text-[10px] text-pink-700" data-i18n="unit_months">Months</div></div>
+              <div class="bg-pink-50/70 rounded-xl p-2"><div id="ageD" class="text-lg font-bold text-pink-900 tabular-nums">0</div><div class="text-[10px] text-pink-700" data-i18n="unit_days">Days</div></div>
+              <div class="bg-pink-50/70 rounded-xl p-2"><div id="ageH" class="text-lg font-bold text-pink-900 tabular-nums">0</div><div class="text-[10px] text-pink-700" data-i18n="unit_hours">Hours</div></div>
+              <div class="bg-pink-50/70 rounded-xl p-2"><div id="ageMin" class="text-lg font-bold text-pink-900 tabular-nums">0</div><div class="text-[10px] text-pink-700" data-i18n="unit_mins">Mins</div></div>
+              <div class="bg-pink-50/70 rounded-xl p-2"><div id="ageSec" class="text-lg font-bold text-pink-900 tabular-nums">0</div><div class="text-[10px] text-pink-700" data-i18n="unit_secs">Secs</div></div>
+            </div>
+          </div>
+
+          <div class="os-card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-pink-700" data-i18n="bday_label">Countdown to Next Birthday (September 5)</span>
+              <i data-lucide="calendar-heart" class="w-4 h-4 text-pink-500"></i>
+            </div>
+            <div class="grid grid-cols-4 gap-2 text-center">
+              <div class="bg-rose-50/80 rounded-xl p-2"><div id="bdayD" class="text-lg font-bold text-rose-900 tabular-nums">0</div><div class="text-[10px] text-rose-700" data-i18n="unit_days">Days</div></div>
+              <div class="bg-rose-50/80 rounded-xl p-2"><div id="bdayH" class="text-lg font-bold text-rose-900 tabular-nums">0</div><div class="text-[10px] text-rose-700" data-i18n="unit_hours">Hours</div></div>
+              <div class="bg-rose-50/80 rounded-xl p-2"><div id="bdayMin" class="text-lg font-bold text-rose-900 tabular-nums">0</div><div class="text-[10px] text-rose-700" data-i18n="unit_mins">Mins</div></div>
+              <div class="bg-rose-50/80 rounded-xl p-2"><div id="bdaySec" class="text-lg font-bold text-rose-900 tabular-nums">0</div><div class="text-[10px] text-rose-700" data-i18n="unit_secs">Secs</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP 1: LOVE CALCULATOR & DIAGNOSTICS -->
+    <section id="app-love" class="app-section os-window p-6 sm:p-8 space-y-6">
+      <div class="flex items-center justify-between border-b border-pink-100 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center">
+            <i data-lucide="heart-pulse" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-pink-950">Love Calculator</h3>
+            <p class="text-xs text-pink-700/80" data-i18n="app1_sub">Beauty meter, longing diagnostics, compatibility, and live telemetry</p>
+          </div>
+        </div>
+        <span class="text-[11px] font-mono text-pink-500">APP_01 // ACTIVE</span>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        <div id="beautyMeterCard" class="os-card p-6 relative overflow-hidden">
+          <div id="beautyCrackLayer" class="hidden crack-overlay absolute inset-0 pointer-events-none z-10"></div>
+          <div class="flex items-center justify-between mb-3">
+            <h4 class="font-bold text-pink-950" data-i18n="beauty_title">Beauty Meter</h4>
+            <span id="beautyPercentLabel" class="font-mono text-sm font-bold text-pink-600">100%</span>
+          </div>
+          <div class="w-full h-3.5 bg-pink-100 rounded-full overflow-hidden mb-4">
+            <div id="beautyBar" class="h-full bg-gradient-to-r from-pink-400 via-rose-500 to-pink-700 w-full transition-all duration-300"></div>
+          </div>
+          <div id="beautyErrorBox" class="hidden mb-4 p-3 rounded-xl bg-rose-950 text-pink-100 font-mono text-xs border border-rose-500">
+            ERROR: Beauty exceeds system capacity.
+          </div>
+          <button id="measureBeautyBtn" class="btn-rose px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer" data-i18n="beauty_btn">
+            Run Beauty Scan
+          </button>
+        </div>
+
+        <div class="os-card p-6">
+          <h4 class="font-bold text-pink-950 mb-2" data-i18n="longing_title">Longing Calculator</h4>
+          <p class="text-xs text-[#6E4A5B] mb-4" data-i18n="longing_desc">Select minutes since you last thought of her:</p>
+          <div class="flex items-center gap-3 mb-4">
+            <input id="longingSlider" type="range" min="1" max="180" value="5" class="w-full accent-pink-600 cursor-pointer" />
+            <span id="longingMinutesVal" class="font-mono text-sm font-bold text-pink-700 min-w-[65px] text-center">5 min</span>
+          </div>
+          <button id="calcLongingBtn" class="btn-pearl px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer mb-3" data-i18n="longing_btn">
+            Diagnose Status
+          </button>
+          <div id="longingResult" class="p-3.5 rounded-xl bg-pink-50 border border-pink-200 text-sm font-semibold text-pink-900" dir="rtl">
+            الحالة خطيرة، يُنصح بالتفكير فيها أكثر.
+          </div>
+        </div>
+
+        <div class="os-card p-6">
+          <h4 class="font-bold text-pink-950 mb-2">Quiz: Are You Really Saadia?</h4>
+          <p id="saadiaQuizQ" class="text-sm text-[#5B3748] mb-4">What are your two favorite colors and season?</p>
+          <div id="saadiaQuizOpts" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4">
+            <button class="quiz-saadia-opt btn-pearl px-3.5 py-2.5 rounded-xl text-xs font-medium text-start cursor-pointer">Pink & White</button>
+            <button class="quiz-saadia-opt btn-pearl px-3.5 py-2.5 rounded-xl text-xs font-medium text-start cursor-pointer">Flowers & Winter</button>
+          </div>
+          <div id="saadiaQuizRes" class="hidden p-3 rounded-xl bg-pink-100/80 text-pink-950 text-xs font-bold" dir="rtl">
+            نعم، لأنك سعدية. (Yes, because you are Saadia.)
+          </div>
+        </div>
+
+        <div class="os-card p-6">
+          <h4 class="font-bold text-pink-950 mb-2">Compatibility Test</h4>
+          <p class="text-xs text-[#6E4A5B] mb-3">Calculate compatibility between our worlds:</p>
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <input id="compName1" type="text" value="Saadia" class="px-3 py-2 rounded-xl border border-pink-200 bg-white text-xs focus:outline-none focus:border-pink-500" />
+            <input id="compName2" type="text" value="Me" class="px-3 py-2 rounded-xl border border-pink-200 bg-white text-xs focus:outline-none focus:border-pink-500" />
+          </div>
+          <button id="runCompBtn" class="btn-rose px-4 py-2 rounded-xl text-xs font-semibold cursor-pointer mb-3">Calculate</button>
+          <div id="compResult" class="hidden p-3.5 rounded-xl bg-pink-50 border border-pink-200 text-xs text-pink-900 leading-relaxed"></div>
+        </div>
+      </div>
+
+      <div class="pt-2">
+        <h4 class="text-sm font-bold uppercase tracking-wider text-pink-800 mb-3">System Statistics</h4>
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div class="os-card p-4 text-center">
+            <div class="text-2xl font-bold text-pink-700 font-serif-editorial">∞%</div>
+            <div class="text-xs text-[#6E4A5B] mt-1">Beauty Level</div>
+          </div>
+          <div class="os-card p-4 text-center">
+            <div class="text-xl font-bold text-pink-700">Infinite</div>
+            <div class="text-xs text-[#6E4A5B] mt-1">Times Thought of Her</div>
+          </div>
+          <div class="os-card p-4 text-center">
+            <div class="text-xl font-bold text-rose-700">Catastrophic</div>
+            <div class="text-xs text-[#6E4A5B] mt-1">Smile Impact</div>
+          </div>
+          <div class="os-card p-4 text-center">
+            <div class="text-2xl font-bold text-pink-700 font-mono">0%</div>
+            <div class="text-xs text-[#6E4A5B] mt-1">Chance of a Second Copy</div>
+          </div>
+          <div class="os-card p-4 text-center col-span-2 sm:col-span-1">
+            <div class="text-lg font-bold text-rose-800">System Failure</div>
+            <div class="text-xs text-[#6E4A5B] mt-1">Heart Resistance</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- APP 2: MEMORIES & HER PERSONALITY -->
+    <section id="app-memories" class="app-section os-window p-6 sm:p-8 space-y-6">
+      <div class="flex items-center justify-between border-b border-pink-100 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center">
+            <i data-lucide="flower-2" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-pink-950">Memories</h3>
+            <p class="text-xs text-pink-700/80" data-i18n="app2_sub">Everything she adores, her dreams, and a random activity picker for today</p>
+          </div>
+        </div>
+        <span class="text-[11px] font-mono text-pink-500">APP_02 // PROFILE</span>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="os-card p-5">
+          <div class="w-8 h-8 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center mb-3"><i data-lucide="palette" class="w-4 h-4"></i></div>
+          <h4 class="font-bold text-sm text-pink-950 mb-1" data-i18n="mem_colors_t">Pink, White & Hello Kitty</h4>
+          <p class="text-xs text-[#6E4A5B] leading-relaxed" data-i18n="mem_colors_d">Her signature pink and white palette, gentle Hello Kitty details, and warm chocolate.</p>
+        </div>
+
+        <div class="os-card p-5">
+          <div class="w-8 h-8 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center mb-3"><i data-lucide="snowflake" class="w-4 h-4"></i></div>
+          <h4 class="font-bold text-sm text-pink-950 mb-1" data-i18n="mem_winter_t">Winter & Flowers</h4>
+          <p class="text-xs text-[#6E4A5B] leading-relaxed" data-i18n="mem_winter_d">She loves crisp winter days and adores flowers with an unmistakable, radiant joy.</p>
+        </div>
+
+        <div class="os-card p-5">
+          <div class="w-8 h-8 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center mb-3"><i data-lucide="compass" class="w-4 h-4"></i></div>
+          <h4 class="font-bold text-sm text-pink-950 mb-1" data-i18n="mem_egypt_t">Egypt & Arabic</h4>
+          <p class="text-xs text-[#6E4A5B] leading-relaxed" data-i18n="mem_egypt_d">Dreams of visiting Egypt and learning Arabic—drawn closer to Cairo because you are there.</p>
+        </div>
+
+        <div class="os-card p-5">
+          <div class="w-8 h-8 rounded-lg bg-pink-100 text-pink-600 flex items-center justify-center mb-3"><i data-lucide="book-open" class="w-4 h-4"></i></div>
+          <h4 class="font-bold text-sm text-pink-950 mb-1" data-i18n="mem_books_t">Novels, Cinema & Pets</h4>
+          <p class="text-xs text-[#6E4A5B] leading-relaxed" data-i18n="mem_books_d">Loves both cats and dogs, novels, and films—waiting calmly until exam season passes.</p>
+        </div>
+      </div>
+
+      <div class="os-card p-6 bg-gradient-to-br from-white to-pink-50/60">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-4">
+          <div>
+            <h4 class="font-bold text-pink-950" data-i18n="picker_title">What Should We Do Together Today?</h4>
+            <p class="text-xs text-[#6E4A5B]" data-i18n="picker_desc">Click to spin a random cozy plan tailored to her mood</p>
+          </div>
+          <button id="pickActivityBtn" class="btn-rose px-5 py-2.5 rounded-full text-xs font-semibold inline-flex items-center gap-2 cursor-pointer self-start">
+            <i data-lucide="shuffle" class="w-4 h-4"></i>
+            <span data-i18n="picker_btn">Pick Random Activity</span>
+          </button>
+        </div>
+        <div id="activityDisplay" class="p-4 rounded-2xl bg-white border border-pink-200 text-sm font-medium text-pink-950 min-h-[58px] flex items-center justify-between gap-3">
+          <span id="activityText">Click the button to reveal today's shared plan...</span>
+          <span id="activityTag" class="text-[11px] px-2.5 py-1 rounded-full bg-pink-50 text-pink-700 font-semibold shrink-0">TODAY</span>
+        </div>
+        <div id="activityHistory" class="flex flex-wrap gap-2 mt-3"></div>
+      </div>
+    </section>
+
+    <!-- APP 3: POETRY, ART GALLERY & MUSIC BOXES -->
+    <section id="app-poetry" class="app-section os-window p-6 sm:p-8 space-y-6">
+      <div class="flex items-center justify-between border-b border-pink-100 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center">
+            <i data-lucide="feather" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-pink-950">Poetry & Fine Art</h3>
+            <p class="text-xs text-pink-700/80" data-i18n="app3_sub">Lana Del Rey, Bengali & English verse, classic songs, and minimalist art prints</p>
+          </div>
+        </div>
+        <span class="text-[11px] font-mono text-pink-500">APP_03 // ANTHOLOGY</span>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-5">
+        <div id="lanaBox" class="os-card p-6 cursor-pointer group flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-pink-600">LANA DEL REY // LYRIC BOX</span>
+              <span class="text-[11px] text-pink-500" data-i18n="click_next">Click for next</span>
+            </div>
+            <p id="lanaLyric" class="font-serif-editorial text-xl italic text-pink-950 leading-relaxed mb-2">
+              "Will you still love me when I'm no longer young and beautiful?"
+            </p>
+          </div>
+          <div id="lanaSong" class="text-xs font-semibold text-pink-700 pt-2 border-t border-pink-100">Young and Beautiful</div>
+        </div>
+
+        <div id="bengaliPoemBox" class="os-card p-6 cursor-pointer group flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-pink-600">BENGALI ROMANTIC POETRY</span>
+              <span class="text-[11px] text-pink-500" data-i18n="click_next">Click for next</span>
+            </div>
+            <p id="bengaliQuote" class="font-bengali text-lg text-pink-950 leading-relaxed mb-2">
+              "ভালোবাসি, ভালোবাসি—এই সুরে কাছে দূরে জলে স্থলে বাজায় বাঁশি।"
+            </p>
+            <p id="bengaliQuoteTrans" class="text-xs text-[#6E4A5B]">I love you, I love you — this melody plays across water and land.</p>
+          </div>
+          <div id="bengaliAuthor" class="text-xs font-semibold text-pink-700 pt-2 mt-2 border-t border-pink-100">Rabindranath Tagore</div>
+        </div>
+
+        <div id="englishPoemBox" class="os-card p-6 cursor-pointer group flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-pink-600">ENGLISH POETRY BOX</span>
+              <span class="text-[11px] text-pink-500" data-i18n="click_next">Click for next</span>
+            </div>
+            <p id="englishQuote" class="font-serif-editorial text-xl italic text-pink-950 leading-relaxed mb-2">
+              "She walks in beauty, like the night / Of cloudless climes and starry skies."
+            </p>
+          </div>
+          <div id="englishAuthor" class="text-xs font-semibold text-pink-700 pt-2 border-t border-pink-100">Lord Byron</div>
+        </div>
+
+        <div id="classicSongBox" class="os-card p-6 cursor-pointer group flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-xs font-bold uppercase tracking-wider text-pink-600">CLASSIC ENGLISH SONGS</span>
+              <span class="text-[11px] text-pink-500" data-i18n="click_next">Click for next</span>
+            </div>
+            <p id="classicLyric" class="font-serif-editorial text-xl italic text-pink-950 leading-relaxed mb-2">
+              "Fly me to the moon, let me play among the stars."
+            </p>
+          </div>
+          <div id="classicSongTitle" class="text-xs font-semibold text-pink-700 pt-2 border-t border-pink-100">Frank Sinatra — Fly Me to the Moon</div>
+        </div>
+      </div>
+
+      <!-- Artistic Sketchbook Gallery -->
+      <div class="os-card p-6 bg-gradient-to-br from-white to-pink-50/40">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-pink-600">ATELIER // MINIMALIST ART PRINTS</span>
+            <h4 class="font-bold text-pink-950 mt-0.5">Four Visual Poems for Saadia</h4>
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            <button data-art="0" class="art-tab-btn btn-rose px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer">I. Winter Rose</button>
+            <button data-art="1" class="art-tab-btn btn-pearl px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer">II. Nile & Crescent</button>
+            <button data-art="2" class="art-tab-btn btn-pearl px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer">III. Nocturne Ribbon</button>
+            <button data-art="3" class="art-tab-btn btn-pearl px-3 py-1 rounded-full text-[11px] font-semibold cursor-pointer">IV. Starlit Window</button>
+          </div>
+        </div>
+        <div class="grid md:grid-cols-12 gap-5 items-center">
+          <div id="artCanvasFrame" class="md:col-span-5 h-52 rounded-2xl bg-[#FFF9FB] border border-pink-200 flex items-center justify-center p-4"></div>
+          <div class="md:col-span-7 space-y-2">
+            <h5 id="artTitle" class="font-serif-editorial text-2xl font-bold text-pink-950">I. The Winter Rose</h5>
+            <p id="artPoemEn" class="font-serif-editorial italic text-base text-[#5B3748] leading-relaxed">"Even in the quietest December frost, a single pink petal remembers how to bloom for you."</p>
+            <p id="artPoemBn" class="font-bengali text-sm text-pink-800">শীতের নীরব কুয়াশায়ও একটি গোলাপি পাপড়ি শুধু তোমার জন্যই ফুটে থাকে।</p>
+            <p id="artPoemFr" class="text-xs italic text-[#6E4A5B]">« Même sous le givre de décembre, une rose se souvient de fleurir pour toi. »</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Custom Written Bengali Poem -->
+      <div class="os-card p-6 sm:p-8 bg-gradient-to-b from-white to-pink-50/50">
+        <div class="flex items-center justify-between mb-4">
+          <span class="text-xs font-bold uppercase tracking-widest text-pink-600">WRITTEN FOR SADIA // BENGALI VERSE</span>
+          <span class="text-xs text-pink-700 font-bengali">সাদিয়ার জন্য</span>
+        </div>
+        <div class="font-bengali text-sm sm:text-base text-[#2D1822] leading-[2] whitespace-pre-line">আমি বহু বছর ধরে শব্দের কাছে আশ্রয় চেয়েছি,
+অক্ষরের ভেতর খুঁজেছি তোমার মুখের মানচিত্র।
+কিন্তু প্রতিটি কবিতা শেষ হওয়ার আগে বুঝেছি,
+তোমাকে বর্ণনা করা মানে সমুদ্রকে শেখানো গভীরতা।
+তোমার নাম উচ্চারণ করলে সময় থমকে দাঁড়ায়,
+ঘড়ির কাঁটাও যেন ভুলে যায় তার কর্তব্য।
+মৃত নক্ষত্রেরা আবার আলো ছড়াতে চায়,
+যখন রাতের নিস্তব্ধতায় ভেসে আসে তোমার নাম।
+জানো সাদিয়া, আমি তোমাকে ভালোবাসি বলব না,
+কারণ ভালোবাসা শব্দটি তোমার কাছে বড়ই ছোট।
+আমি বরং বলব, আমার সমস্ত অস্তিত্বের ভেতরে,
+তুমি সেই সত্য, যার সামনে ঈশ্বরও নীরব হোক।
+যদি কোনোদিন পৃথিবী তার সমস্ত রং হারায়,
+যদি আকাশ ভুলে যায় নীল হওয়ার ইতিহাস,
+তবুও তোমার চোখের স্মৃতি থেকে যাবে অমলিন,
+কারণ কিছু সৌন্দর্য সৃষ্টি হয় না—সেগুলোই সৃষ্টি করে বিশ্বব্রহ্মাণ্ড।
+আর যদি মৃত্যুর পরেও কোনো কবিতা বেঁচে থাকে,
+তবে তার শেষ পঙ্‌ক্তিতে শুধু তোমার নাম লিখব।
+যুগের পর যুগ মানুষ পড়বে সেই অমর পঙ্‌ক্তি,
+আর ভাববে—কোন নারীকে ভালোবেসে একজন কবি
+নিজের সমস্ত ভাষা হারিয়ে ফেলেছিল?
+সাদিয়া, তুমি আমার কবিতার বিষয় নও,
+তুমি সেই অসমাপ্ত কবিতা,
+যার শেষ লিখতে গিয়ে
+পৃথিবীর সব কবির কলম থেমে যায়।</div>
+      </div>
+    </section>
+
+    <!-- APP 4: UNIVERSE, CINEMA & 30 LANGUAGES -->
+    <section id="app-universe" class="app-section os-window p-6 sm:p-8 space-y-8">
+      <div class="flex items-center justify-between border-b border-pink-100 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center">
+            <i data-lucide="sparkles" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-pink-950">Universe</h3>
+            <p class="text-xs text-pink-700/80" data-i18n="app4_sub">Star map, cinema feature, and 30 languages</p>
+          </div>
+        </div>
+        <span class="text-[11px] font-mono text-pink-500">APP_04 // COSMOS</span>
+      </div>
+
+      <div class="rounded-2xl overflow-hidden border border-pink-200 bg-[#1B0B14] text-white relative">
+        <canvas id="starMapCanvas" class="w-full h-80 sm:h-96 block cursor-pointer"></canvas>
+        <div class="p-5 sm:p-6 bg-gradient-to-t from-[#1B0B14] via-[#1B0B14]/90 to-transparent text-center space-y-2">
+          <div id="starTraitBox" class="inline-block px-4 py-1.5 rounded-full bg-pink-500/20 border border-pink-400/40 text-pink-200 text-xs font-semibold">
+            Click any glowing star in the night sky
+          </div>
+          <p class="font-serif-editorial text-lg sm:text-xl text-pink-100" dir="rtl">
+            "لو كان لكل إنسان مجرة، فمجرّتك هي المكان الوحيد الذي أريد أن أضيع فيه."
+          </p>
+        </div>
+      </div>
+
+      <div class="os-card p-6 sm:p-8 bg-gradient-to-br from-[#2B101D] to-[#4A1831] text-white border-pink-300/20">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/15 pb-4 mb-5">
+          <div>
+            <span class="text-[11px] tracking-[0.3em] uppercase text-pink-300 font-semibold">OFFICIAL SELECTION // PREMIERE</span>
+            <h4 class="text-2xl sm:text-3xl font-bold font-serif-editorial tracking-wide text-white mt-1">THE SAADIA EFFECT</h4>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-pink-500/25 border border-pink-300/30 text-xs font-semibold text-pink-100 self-start">10/10</span>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4 text-sm">
+          <div class="bg-white/10 rounded-xl p-3.5"><span class="text-pink-300 text-xs block">Starring</span><span class="font-bold">Saadia (سعدية)</span></div>
+          <div class="bg-white/10 rounded-xl p-3.5"><span class="text-pink-300 text-xs block">Directed by</span><span class="font-bold">Serendipity (الصدفة)</span></div>
+          <div class="bg-white/10 rounded-xl p-3.5"><span class="text-pink-300 text-xs block">Screenplay</span><span class="font-bold">Destiny (القدر)</span></div>
+          <div class="bg-white/10 rounded-xl p-3.5"><span class="text-pink-300 text-xs block">Score</span><span class="font-bold">The heartbeat of someone in love with her</span></div>
+          <div class="bg-white/10 rounded-xl p-3.5"><span class="text-pink-300 text-xs block">Genre</span><span class="font-bold">Romantic, Comedy, Incurable</span></div>
+          <div class="bg-white/10 rounded-xl p-3.5"><span class="text-pink-300 text-xs block">Rating</span><span class="font-bold">10/10, from a deeply biased viewer</span></div>
+        </div>
+      </div>
+
+      <div class="space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h4 class="font-bold text-pink-950">"You Are the Most Beautiful Girl in History" in 30 Languages</h4>
+            <p class="text-xs text-[#6E4A5B]">One truth spoken across thirty languages</p>
+          </div>
+          <input id="langSearchInput" type="text" placeholder="Search language..." class="px-3.5 py-2 rounded-xl border border-pink-200 bg-white text-xs w-full sm:w-56 focus:outline-none focus:border-pink-500" />
+        </div>
+        <div id="thirtyLangGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3 max-h-[420px] overflow-y-auto pr-1"></div>
+      </div>
+    </section>
+
+    <!-- APP 5: SECRET MESSAGES, ENVELOPES, CERTIFICATE & GAMES -->
+    <section id="app-secrets" class="app-section os-window p-6 sm:p-8 space-y-8">
+      <div class="flex items-center justify-between border-b border-pink-100 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center">
+            <i data-lucide="mail-open" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="text-lg font-bold text-pink-950">Secret Messages</h3>
+            <p class="text-xs text-pink-700/80" data-i18n="app5_sub">Random envelopes, official certificate, forbidden button, and mini-games</p>
+          </div>
+        </div>
+        <span class="text-[11px] font-mono text-pink-500">APP_05 // VAULT</span>
+      </div>
+
+      <div class="grid lg:grid-cols-3 gap-5">
+        <div class="os-card p-6 flex flex-col justify-between">
+          <div>
+            <h4 class="font-bold text-pink-950 mb-2">Wax-Sealed Envelopes</h4>
+            <p class="text-xs text-[#6E4A5B] mb-4">Open an envelope to reveal a random note:</p>
+            <div id="envelopePaper" class="p-4 rounded-xl bg-pink-50/80 border border-pink-200 text-sm font-medium text-pink-950 min-h-[84px] flex items-center justify-center text-center leading-relaxed mb-4" dir="rtl">
+              اضغطي لفتح الظرف الأول...
+            </div>
+          </div>
+          <button id="openEnvelopeBtn" class="btn-rose px-4 py-2.5 rounded-xl text-xs font-semibold cursor-pointer w-full">
+            Open New Envelope
+          </button>
+        </div>
+
+        <div class="os-card p-6 border-2 border-pink-300/70 bg-gradient-to-br from-white to-pink-50 flex flex-col justify-between text-center">
+          <div>
+            <div class="text-[10px] tracking-[0.25em] uppercase text-pink-600 font-bold mb-2">OFFICIAL CERTIFICATE</div>
+            <h4 class="font-serif-editorial text-xl font-bold text-pink-950 mb-3">Certified Recognition</h4>
+            <p class="text-sm font-bold text-[#3A1626] leading-relaxed px-2" dir="rtl">
+              "سعدية معتمدة كأجمل كارثة حدثت لقلب إنسان."
+            </p>
+            <p class="text-xs text-[#6E4A5B] mt-2">Saadia is officially certified as the loveliest catastrophe to ever happen to a human heart.</p>
+          </div>
+          <div class="mt-4 pt-3 border-t border-pink-200 flex items-center justify-between text-[11px] text-pink-700">
+            <span>Signed: A Biased Heart</span>
+            <span class="px-2 py-0.5 rounded-full bg-pink-100 font-bold">VERIFIED</span>
+          </div>
+        </div>
+
+        <div class="os-card p-6 flex flex-col justify-between text-center">
+          <div>
+            <h4 class="font-bold text-pink-950 mb-2">Do Not Press</h4>
+            <p class="text-xs text-[#6E4A5B] mb-4">System warning: strictly off-limits.</p>
+          </div>
+          <div class="space-y-3">
+            <button id="forbiddenBtn" class="w-full py-3 rounded-xl bg-rose-900 hover:bg-rose-800 text-white text-xs font-bold tracking-wide cursor-pointer transition shadow-md">
+              Forbidden Button
+            </button>
+            <div id="forbiddenMsg" class="hidden p-3 rounded-xl bg-pink-100 text-pink-950 text-xs font-semibold" dir="rtl">
+              قولتلك متضغطيش! بس بما إنك سعدية مسموح.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="space-y-5">
+        <h4 class="text-sm font-bold uppercase tracking-wider text-pink-800">Interactive Mini-Games</h4>
+
+        <div class="grid lg:grid-cols-2 gap-6">
+          <div class="os-card p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h5 class="font-bold text-pink-950 text-sm">Catch the Hearts</h5>
+                <p class="text-[11px] text-[#6E4A5B]">Click or tap floating hearts to collect them</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <span class="text-xs font-bold text-pink-700">Score: <span id="heartScore" class="font-mono">0</span></span>
+                <button id="startHeartsGameBtn" class="btn-rose px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer">Start</button>
+              </div>
+            </div>
+            <canvas id="heartsGameCanvas" class="w-full h-56 rounded-xl bg-gradient-to-b from-pink-50 to-white border border-pink-200 cursor-crosshair block"></canvas>
+          </div>
+
+          <div class="space-y-5">
+            <div class="os-card p-5">
+              <h5 class="font-bold text-pink-950 text-sm mb-1">Choose Your Gift</h5>
+              <p class="text-[11px] text-[#6E4A5B] mb-3">Open all 3 boxes — each holds a different message:</p>
+              <div class="grid grid-cols-3 gap-2.5 mb-3">
+                <button data-gift="0" class="gift-box-btn btn-pearl py-4 rounded-xl text-xs font-bold cursor-pointer">Box 1</button>
+                <button data-gift="1" class="gift-box-btn btn-pearl py-4 rounded-xl text-xs font-bold cursor-pointer">Box 2</button>
+                <button data-gift="2" class="gift-box-btn btn-pearl py-4 rounded-xl text-xs font-bold cursor-pointer">Box 3</button>
+              </div>
+              <div id="giftMessageBox" class="p-3 rounded-xl bg-pink-50 border border-pink-200 text-xs font-medium text-pink-950 min-h-[44px] flex items-center">
+                Select any gift box to open...
+              </div>
+            </div>
+
+            <div class="os-card p-5">
+              <h5 class="font-bold text-pink-950 text-sm mb-1">Guess Who Is Most Beautiful</h5>
+              <p class="text-[11px] text-[#6E4A5B] mb-3">Pick the true answer:</p>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+                <button data-beauty-choice="moon" class="beauty-guess-btn btn-pearl py-2 rounded-xl text-xs font-semibold cursor-pointer">The Moon</button>
+                <button data-beauty-choice="stars" class="beauty-guess-btn btn-pearl py-2 rounded-xl text-xs font-semibold cursor-pointer">The Stars</button>
+                <button data-beauty-choice="roses" class="beauty-guess-btn btn-pearl py-2 rounded-xl text-xs font-semibold cursor-pointer">Roses</button>
+                <button data-beauty-choice="saadia" class="beauty-guess-btn btn-rose py-2 rounded-xl text-xs font-semibold cursor-pointer">Saadia</button>
+              </div>
+              <div id="beautyGuessResult" class="text-xs font-semibold text-pink-800 min-h-[20px]"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINALE -->
+    <section class="os-window p-6 sm:p-10 text-center space-y-6">
+      <h3 class="text-xl sm:text-2xl font-bold text-pink-950">Do you know the problem with writing about you?</h3>
+      <p class="text-xs text-[#6E4A5B]" dir="rtl">تعرفي إيه المشكلة في إني أكتب عنكِ؟</p>
+      <div class="flex flex-wrap justify-center gap-3">
+        <button class="finale-q-btn btn-pearl px-6 py-2.5 rounded-full text-sm font-semibold cursor-pointer">I know</button>
+        <button class="finale-q-btn btn-rose px-6 py-2.5 rounded-full text-sm font-semibold cursor-pointer">No, tell me</button>
+      </div>
+      <div id="finaleAnswerBox" class="hidden max-w-xl mx-auto p-4 rounded-2xl bg-pink-50 border border-pink-200 text-sm sm:text-base font-semibold text-pink-950" dir="rtl">
+        كل ما أفتكر إني خلصت الكلام عنكِ، أكتشف إن لسه فيه ألف قصيدة مستنياكي.
+      </div>
+
+      <div class="pt-4 border-t border-pink-100 space-y-4">
+        <button id="lastSurpriseBtn" class="btn-rose px-8 py-3.5 rounded-full text-sm sm:text-base font-bold cursor-pointer inline-flex items-center gap-2">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span>Last Surprise // آخر مفاجأة</span>
+        </button>
+
+        <p class="font-bengali text-sm sm:text-base text-pink-900/90 max-w-2xl mx-auto pt-2">
+          আমি সবসময় তোমার পাশে থাকব, আর তোমার সাথে কথা বললে আমার মনটা ভীষণ আনন্দে ভরে ওঠে।
+        </p>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL: SECRET 7-CLICK MESSAGE -->
+  <div id="secret7Modal" class="hidden fixed inset-0 z-50 bg-black/40 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="os-window max-w-md w-full p-7 text-center space-y-4 bg-white">
+      <div class="text-xs uppercase tracking-widest text-pink-600 font-bold">SECRET UNLOCKED // 7X</div>
+      <h4 class="text-xl font-bold text-pink-950">A Secret Note for Saadia</h4>
+      <p class="text-sm text-[#5B3748] leading-relaxed" dir="rtl">
+        مفيش أي رقم أو نظام يقدر يحسب قد إيه وجودكِ بيفرق في يومي. شكراً إنكِ موجودة، وشكراً على كل لحظة بتتكلمي فيها معايا.
+      </p>
+      <button id="closeSecret7Btn" class="btn-rose px-6 py-2 rounded-full text-xs font-semibold cursor-pointer">Close</button>
+    </div>
+  </div>
+
+  <!-- MODAL: 30-SECOND IDLE ROSE -->
+  <div id="idleRoseModal" class="hidden fixed bottom-20 right-5 z-50 max-w-xs os-window p-4 bg-white/95 border-pink-300 shadow-xl">
+    <div class="flex items-center gap-3">
+      <svg viewBox="0 0 48 48" class="w-10 h-10 text-rose-500 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M24 22c-5 0-8-4-8-8 0-3 2-6 8-8 6 2 8 5 8 8 0 4-3 8-8 8z" fill="rgba(244,63,94,0.2)"/>
+        <path d="M24 22v18M24 32c-4 0-7-2-8-5M24 35c4 0 7-2 8-5" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <p class="text-xs font-bold text-pink-950" dir="rtl">لسه هنا؟ طب خدي وردة.</p>
+        <p class="text-[11px] text-[#6E4A5B]">Still here? Here is a rose for you.</p>
+        <button id="closeIdleRoseBtn" class="text-[11px] text-pink-600 underline mt-1 cursor-pointer">Thank you</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: LAST SURPRISE -->
+  <div id="lastSurpriseModal" class="hidden fixed inset-0 z-50 bg-[#1F0B16]/90 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+    <div class="max-w-2xl w-full bg-[#FFF9FB] rounded-3xl p-6 sm:p-10 border border-pink-300 shadow-2xl my-8 space-y-5 text-center">
+      <div class="flex items-center justify-between">
+        <span class="text-xs uppercase tracking-widest text-pink-600 font-bold">LAST SURPRISE // FOR SADIA</span>
+        <button id="closeLastSurpriseBtn" class="text-pink-800 hover:text-pink-950 cursor-pointer p-1">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="gradualPoemContainer" class="font-bengali text-sm sm:text-base text-[#2D1822] leading-[2] text-start max-h-[60vh] overflow-y-auto px-2"></div>
+      <p class="font-bengali text-xs sm:text-sm text-pink-700 font-semibold pt-2 border-t border-pink-100">
+        আমি সবসময় তোমার পাশে থাকব, আর তোমার সাথে কথা বললে আমার মনটা ভীষণ আনন্দে ভরে ওঠে।
+      </p>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      if (window.lucide) lucide.createIcons();
+
+      // 1. Ambient Canvas
+      const ambCanvas = document.getElementById('ambientCanvas');
+      const ambCtx = ambCanvas.getContext('2d');
+      let petals = [];
+      function resizeAmbient() {
+        ambCanvas.width = window.innerWidth;
+        ambCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeAmbient);
+      resizeAmbient();
+
+      for (let i = 0; i < 38; i++) {
+        petals.push({
+          x: Math.random() * window.innerWidth,
+          y: Math.random() * window.innerHeight,
+          r: 2 + Math.random() * 4,
+          vx: -0.4 + Math.random() * 0.8,
+          vy: 0.4 + Math.random() * 0.9,
+          alpha: 0.25 + Math.random() * 0.45,
+          isPink: Math.random() > 0.45
+        });
+      }
+      function animateAmbient() {
+        ambCtx.clearRect(0, 0, ambCanvas.width, ambCanvas.height);
+        petals.forEach(p => {
+          p.x += p.vx;
+          p.y += p.vy;
+          if (p.y > ambCanvas.height) { p.y = -10; p.x = Math.random() * ambCanvas.width; }
+          if (p.x > ambCanvas.width) p.x = 0;
+          if (p.x < 0) p.x = ambCanvas.width;
+          ambCtx.beginPath();
+          ambCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ambCtx.fillStyle = p.isPink ? `rgba(244, 114, 182, ${p.alpha})` : `rgba(255, 255, 255, ${p.alpha + 0.2})`;
+          ambCtx.fill();
+        });
+        requestAnimationFrame(animateAmbient);
+      }
+      animateAmbient();
+
+      // 2. Boot Screen
+      const bootOverlay = document.getElementById('bootOverlay');
+      const bootEnterBtn = document.getElementById('bootEnterBtn');
+      const bootDetectionBox = document.getElementById('bootDetectionBox');
+      const bootProgressBar = document.getElementById('bootProgressBar');
+
+      bootEnterBtn.addEventListener('click', () => {
+        bootEnterBtn.disabled = true;
+        bootDetectionBox.classList.remove('hidden');
+        setTimeout(() => { bootProgressBar.style.width = '100%'; }, 60);
+        if (window.confetti) {
+          confetti({ particleCount: 70, spread: 65, origin: { y: 0.6 }, colors: ['#F472B6', '#EC4899', '#FFFFFF', '#FBCFE8'] });
+        }
+        setTimeout(() => {
+          bootOverlay.style.opacity = '0';
+          setTimeout(() => bootOverlay.classList.add('hidden'), 650);
+        }, 1650);
+      });
+
+      // 3. Rich Polyphonic Classical Piano Engine (Chopin, Beethoven, Debussy)
+      // Each step has [rightHandNotesArray, leftHandNotesArray, durationSeconds, velocity]
+      const classicalPieces = [
+        {
+          name: 'Chopin: Nocturne Op. 9 No. 2',
+          events: [
+            [['Bb4'], ['Eb2', 'G3', 'Bb3', 'Eb4'], 0.9, 0.55],
+            [['G5'], ['Eb3', 'Bb3', 'Eb4'], 1.4, 0.72],
+            [['F5'], ['Bb2', 'D3', 'Ab3'], 0.45, 0.58],
+            [['G5'], ['Eb3', 'Bb3'], 0.45, 0.62],
+            [['F5'], ['D3', 'Ab3'], 0.45, 0.56],
+            [['Eb5'], ['Eb2', 'G3', 'Bb3', 'Eb4'], 0.95, 0.65],
+            [['Bb4'], ['Eb3', 'G3', 'Bb3'], 0.5, 0.52],
+            [['C5'], ['C3', 'G3', 'Eb4'], 0.85, 0.60],
+            [['Eb5'], ['Ab2', 'Eb3', 'Ab3', 'C4'], 0.9, 0.64],
+            [['C5'], ['F2', 'C3', 'Ab3'], 1.35, 0.58],
+            [['Bb4'], ['Bb2', 'F3', 'Ab3', 'D4'], 0.9, 0.54],
+            [['Ab5'], ['Eb2', 'Bb2', 'G3', 'Eb4'], 1.35, 0.74],
+            [['G5'], ['Eb3', 'Bb3'], 0.45, 0.62],
+            [['F5'], ['Bb2', 'F3', 'Ab3'], 0.45, 0.58],
+            [['G5'], ['Eb3', 'Bb3'], 0.85, 0.66],
+            [['Eb5'], ['Eb2', 'G3', 'Bb3', 'Eb4'], 1.5, 0.60]
+          ]
+        },
+        {
+          name: 'Beethoven: Moonlight Sonata',
+          events: [
+            [[], ['C#2', 'G#2', 'C#3'], 0.55, 0.42],
+            [['G#3'], ['C#3', 'E3'], 0.55, 0.46],
+            [['C#4'], ['E3'], 0.55, 0.48],
+            [['G#3'], ['C#3'], 0.55, 0.44],
+            [['C#4'], ['E3'], 0.55, 0.48],
+            [['E4'], ['G#2', 'C#3'], 0.55, 0.50],
+            [['G#4'], ['B2', 'G#3', 'D#4'], 1.1, 0.62],
+            [['G#4'], ['B2', 'F#3', 'D#4'], 0.6, 0.58],
+            [['G#4'], ['A2', 'E3', 'C#4'], 1.1, 0.60],
+            [['A4'], ['F#2', 'C#3', 'A3'], 0.9, 0.64],
+            [['G#4'], ['G#2', 'C#3', 'E3'], 1.2, 0.58],
+            [['F#4'], ['G#2', 'B#2', 'D#3'], 1.1, 0.54],
+            [['E4'], ['C#2', 'G#2', 'C#3'], 1.5, 0.56]
+          ]
+        },
+        {
+          name: 'Debussy: Clair de Lune',
+          events: [
+            [['F5', 'Ab5'], ['Db3', 'Ab3'], 1.2, 0.56],
+            [['Db5', 'F5'], ['F3', 'Ab3'], 1.0, 0.52],
+            [['Eb5', 'Gb5'], ['Gb3', 'Bb3'], 0.9, 0.58],
+            [['Db5', 'F5'], ['F3', 'Ab3'], 0.9, 0.50],
+            [['C5', 'Eb5'], ['Ab2', 'Eb3', 'Ab3'], 1.1, 0.54],
+            [['Db5', 'F5'], ['Bb2', 'F3', 'Bb3'], 1.0, 0.58],
+            [['C5', 'Eb5'], ['Ab2', 'Eb3'], 0.85, 0.50],
+            [['Bb4', 'Db5'], ['Gb2', 'Db3', 'Gb3'], 1.4, 0.52]
+          ]
+        },
+        {
+          name: 'Chopin: Waltz Op. 64 No. 2',
+          events: [
+            [['G#4'], ['C#3'], 0.52, 0.58],
+            [['C#5'], ['G#3', 'C#4', 'E4'], 0.52, 0.62],
+            [['E5'], ['G#3', 'C#4', 'E4'], 0.52, 0.64],
+            [['D#5'], ['G#2'], 0.52, 0.60],
+            [['C#5'], ['F#3', 'B3', 'D#4'], 0.52, 0.58],
+            [['B4'], ['F#3', 'B3', 'D#4'], 0.52, 0.54],
+            [['A4'], ['F#2'], 0.52, 0.56],
+            [['G#4'], ['C#3', 'E3', 'A3'], 0.52, 0.54],
+            [['F#4'], ['C#3', 'E3', 'A3'], 0.52, 0.50],
+            [['G#4'], ['C#2', 'G#2', 'E3'], 1.2, 0.60]
+          ]
+        }
+      ];
+
+      let currentTrackIdx = 0;
+      let isPlaying = false;
+      let rhSynth = null;
+      let lhSynth = null;
+      let seqTimer = null;
+      let noteStep = 0;
+
+      const musicToggleBtn = document.getElementById('musicToggleBtn');
+      const musicNextBtn = document.getElementById('musicNextBtn');
+      const musicTrackLabel = document.getElementById('musicTrackLabel');
+      const heroStartMusicBtn = document.getElementById('heroStartMusicBtn');
+
+      function initAudio() {
+        if (!rhSynth && window.Tone) {
+          const reverb = new Tone.Reverb({ decay: 4.2, wet: 0.42 }).toDestination();
+          const lowpass = new Tone.Filter(1450, 'lowpass').connect(reverb);
+
+          rhSynth = new Tone.PolySynth(Tone.AMSynth, {
+            harmonicity: 2,
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.015, decay: 0.9, sustain: 0.22, release: 1.8 },
+            modulation: { type: 'triangle' },
+            modulationEnvelope: { attack: 0.01, decay: 0.4, sustain: 0.1, release: 0.8 }
+          }).connect(lowpass);
+          rhSynth.volume.value = -9;
+
+          lhSynth = new Tone.PolySynth(Tone.Synth, {
+            oscillator: { type: 'sine' },
+            envelope: { attack: 0.025, decay: 1.1, sustain: 0.28, release: 2.0 }
+          }).connect(lowpass);
+          lhSynth.volume.value = -13;
+        }
+      }
+
+      function playStep() {
+        if (!isPlaying || !rhSynth) return;
+        const piece = classicalPieces[currentTrackIdx];
+        const [rh, lh, durSec, vel] = piece.events[noteStep % piece.events.length];
+        const now = Tone.now();
+        if (rh.length) rhSynth.triggerAttackRelease(rh, durSec * 1.1, now, vel);
+        if (lh.length) lhSynth.triggerAttackRelease(lh, durSec * 1.25, now, vel * 0.72);
+        noteStep++;
+        seqTimer = setTimeout(playStep, durSec * 1000);
+      }
+
+      async function startMusic() {
+        if (window.Tone) await Tone.start();
+        initAudio();
+        isPlaying = true;
+        musicTrackLabel.textContent = classicalPieces[currentTrackIdx].name;
+        document.getElementById('musicIcon').setAttribute('data-lucide', 'pause');
+        if (window.lucide) lucide.createIcons();
+        clearTimeout(seqTimer);
+        playStep();
+      }
+
+      function stopMusic() {
+        isPlaying = false;
+        clearTimeout(seqTimer);
+        document.getElementById('musicIcon').setAttribute('data-lucide', 'play');
+        if (window.lucide) lucide.createIcons();
+      }
+
+      musicToggleBtn.addEventListener('click', () => isPlaying ? stopMusic() : startMusic());
+      heroStartMusicBtn.addEventListener('click', () => startMusic());
+      musicNextBtn.addEventListener('click', () => {
+        currentTrackIdx = (currentTrackIdx + 1) % classicalPieces.length;
+        noteStep = 0;
+        musicTrackLabel.textContent = classicalPieces[currentTrackIdx].name;
+        if (isPlaying) { clearTimeout(seqTimer); playStep(); }
+      });
+
+      // 4. Timers
+      function updateTimers() {
+        const now = new Date();
+        document.getElementById('osClock').textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        const birth = new Date(2009, 8, 5, 0, 0, 0);
+        let years = now.getFullYear() - birth.getFullYear();
+        let months = now.getMonth() - birth.getMonth();
+        let days = now.getDate() - birth.getDate();
+        if (days < 0) {
+          months--;
+          const prevMonth = new Date(now.getFullYear(), now.getMonth(), 0);
+          days += prevMonth.getDate();
+        }
+        if (months < 0) {
+          years--;
+          months += 12;
+        }
+        document.getElementById('ageY').textContent = years;
+        document.getElementById('ageM').textContent = months;
+        document.getElementById('ageD').textContent = days;
+        document.getElementById('ageH').textContent = now.getHours();
+        document.getElementById('ageMin').textContent = now.getMinutes();
+        document.getElementById('ageSec').textContent = now.getSeconds();
+
+        let nextBday = new Date(now.getFullYear(), 8, 5, 0, 0, 0);
+        if (now >= nextBday) nextBday = new Date(now.getFullYear() + 1, 8, 5, 0, 0, 0);
+        const diff = nextBday - now;
+        document.getElementById('bdayD').textContent = Math.floor(diff / 86400000);
+        document.getElementById('bdayH').textContent = Math.floor((diff % 86400000) / 3600000);
+        document.getElementById('bdayMin').textContent = Math.floor((diff % 3600000) / 60000);
+        document.getElementById('bdaySec').textContent = Math.floor((diff % 60000) / 1000);
+      }
+      setInterval(updateTimers, 1000);
+      updateTimers();
+
+      // 5. App Filter & Language Switcher (Default: English)
+      const dockBtns = document.querySelectorAll('.os-dock-item');
+      const appSections = document.querySelectorAll('.app-section');
+      dockBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          const target = btn.getAttribute('data-app-filter');
+          dockBtns.forEach(b => b.classList.toggle('active', b.getAttribute('data-app-filter') === target));
+          appSections.forEach(sec => {
+            if (target === 'all' || sec.id === target) sec.classList.remove('hidden');
+            else sec.classList.add('hidden');
+          });
+          if (target !== 'all') document.getElementById(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      const i18nDict = {
+        en: {
+          dir: 'ltr', nav_all: 'All Apps',
+          hero_title: 'A Quietly Crafted World Built Around Saadia',
+          hero_subtitle: 'Pink and white minimalism, Chopin and Beethoven piano pieces, Bengali and English verse, star constellations, and every detail she loves.',
+          btn_play_chopin: 'Play Classical Piano', btn_explore_games: 'Games & Secret Vault',
+          age_label: 'Live Age Since September 5, 2009', bday_label: 'Countdown to Next Birthday (September 5)',
+          unit_years: 'Years', unit_months: 'Months', unit_days: 'Days', unit_hours: 'Hours', unit_mins: 'Mins', unit_secs: 'Secs',
+          app1_sub: 'Beauty meter, longing diagnostics, compatibility, and live telemetry',
+          beauty_title: 'Beauty Meter', beauty_btn: 'Run Beauty Scan',
+          longing_title: 'Longing Calculator', longing_desc: 'Select minutes since you last thought of her:', longing_btn: 'Diagnose Status',
+          app2_sub: 'Everything she adores, her dreams, and a random activity picker for today',
+          mem_colors_t: 'Pink, White & Hello Kitty', mem_colors_d: 'Her signature pink and white palette, gentle Hello Kitty details, and warm chocolate.',
+          mem_winter_t: 'Winter & Flowers', mem_winter_d: 'She loves crisp winter days and adores flowers with an unmistakable, radiant joy.',
+          mem_egypt_t: 'Egypt & Arabic', mem_egypt_d: 'Dreams of visiting Egypt and learning Arabic—drawn closer to Cairo because you are there.',
+          mem_books_t: 'Novels, Cinema & Pets', mem_books_d: 'Loves both cats and dogs, novels, and films—waiting calmly until exam season passes.',
+          picker_title: 'What Should We Do Together Today?', picker_desc: 'Click to spin a random cozy plan tailored to her mood', picker_btn: 'Pick Random Activity',
+          app3_sub: 'Lana Del Rey, Bengali & English verse, classic songs, and minimalist art prints',
+          click_next: 'Click for next',
+          app4_sub: 'Star map, cinema feature, and 30 languages',
+          app5_sub: 'Random envelopes, official certificate, forbidden button, and mini-games'
+        },
+        bn: {
+          dir: 'ltr', nav_all: 'সব',
+          hero_title: 'সাদিয়ার হৃদয়ের জন্য যত্নে সাজানো এক জগৎ',
+          hero_subtitle: 'গোলাপি ও সাদা রঙের আবহ, শোপাঁ ও বেটোফেনের সুর, বাংলা ও ইংরেজি কবিতা, তারার মানচিত্র এবং তোমার প্রিয় সব ছোট গল্প।',
+          btn_play_chopin: 'ধ্রুপদী পিয়ানো চালান', btn_explore_games: 'গেম ও গোপন বার্তা',
+          age_label: '৫ সেপ্টেম্বর ২০০৯ থেকে জীবন্ত বয়স', bday_label: 'পরবর্তী জন্মদিনের কাউন্টডাউন (৫ সেপ্টেম্বর)',
+          unit_years: 'বছর', unit_months: 'মাস', unit_days: 'দিন', unit_hours: 'ঘণ্টা', unit_mins: 'মিনিট', unit_secs: 'সেকেন্ড',
+          app1_sub: 'সৌন্দর্য মাপকাঠি, অনুভূতি এবং পরিসংখ্যান',
+          beauty_title: 'সৌন্দর্য মাপকাঠি', beauty_btn: 'পরীক্ষা শুরু করুন',
+          longing_title: 'অপেক্ষার হিসাব', longing_desc: 'শেষবার তাকে ভাবার পর কত মিনিট কেটেছে:', longing_btn: 'অবস্থা দেখুন',
+          app2_sub: 'তার পছন্দের সব জিনিস ও আজকের এলোমেলো পরিকল্পনা',
+          mem_colors_t: 'গোলাপি, সাদা ও হ্যালো কিটি', mem_colors_d: 'তার প্রিয় গোলাপি ও সাদা রং, হ্যালো কিটি এবং চকলেট।',
+          mem_winter_t: 'শীতকাল ও ফুল', mem_winter_d: 'শীতের সকাল আর ফুলের প্রতি তার অসম্ভব ভালোবাসা।',
+          mem_egypt_t: 'মিশর ও আরবি ভাষা', mem_egypt_d: 'মিশর ভ্রমণের স্বপ্ন এবং আরবি শেখার আগ্রহ।',
+          mem_books_t: 'উপন্যাস, সিনেমা ও প্রাণী', mem_books_d: 'বিড়াল ও কুকুর, গল্পের বই এবং সিনেমা—পরীক্ষার পর আবার শুরু হবে।',
+          picker_title: 'আজ আমরা একসাথে কী করব?', picker_desc: 'আজকের জন্য একটি সুন্দর পরিকল্পনা বেছে নাও', picker_btn: 'যেকোনো একটি বেছে নাও',
+          app3_sub: 'লানা ডেল রে, বাংলা ও ইংরেজি কবিতা এবং শিল্পকর্ম',
+          click_next: 'পরবর্তী দেখুন',
+          app4_sub: 'তারার মানচিত্র, সিনেমা এবং ৩০টি ভাষা',
+          app5_sub: 'চিঠির খাম, সনদপত্র এবং ছোট খেলা'
+        },
+        fr: {
+          dir: 'ltr', nav_all: 'Tout',
+          hero_title: 'Un Monde Façonné avec Soin Autour de Saadia',
+          hero_subtitle: 'Esthétique rose et blanc, Chopin et Beethoven au piano, poésie bengalie et anglaise, carte des étoiles et petits secrets.',
+          btn_play_chopin: 'Écouter le Piano', btn_explore_games: 'Jeux & Messages Secrets',
+          age_label: 'Âge en Direct Depuis le 5 Septembre 2009', bday_label: 'Compte à Rebours (5 Septembre)',
+          unit_years: 'Ans', unit_months: 'Mois', unit_days: 'Jours', unit_hours: 'Heures', unit_mins: 'Min', unit_secs: 'Sec',
+          app1_sub: 'Mesure de beauté, compatibilité et statistiques',
+          beauty_title: 'Mesure de Beauté', beauty_btn: 'Lancer le Scan',
+          longing_title: 'Calculateur de Manque', longing_desc: 'Minutes écoulées depuis votre dernière pensée pour elle :', longing_btn: 'Analyser',
+          app2_sub: 'Ce qu\'elle aime, ses rêves et activités du jour',
+          mem_colors_t: 'Rose, Blanc & Hello Kitty', mem_colors_d: 'Sa palette rose et blanche, Hello Kitty et le chocolat chaud.',
+          mem_winter_t: 'Hiver & Fleurs', mem_winter_d: 'Elle adore l\'hiver et s\'émerveille devant chaque fleur.',
+          mem_egypt_t: 'Égypte & Arabe', mem_egypt_d: 'Rêve de visiter l\'Égypte et d\'apprendre l\'arabe.',
+          mem_books_t: 'Romans, Cinéma & Animaux', mem_books_d: 'Aime les chats, les chiens, les romans et les films après les examens.',
+          picker_title: 'Que Faisons-Nous Aujourd\'hui ?', picker_desc: 'Choisissez une idée au hasard pour aujourd\'hui', picker_btn: 'Choisir au Hasard',
+          app3_sub: 'Lana Del Rey, poésie bengalie et anglaise, et gravures',
+          click_next: 'Suivant',
+          app4_sub: 'Carte des étoiles, cinéma et 30 langues',
+          app5_sub: 'Enveloppes secrètes, certificat et mini-jeux'
+        },
+        ar: {
+          dir: 'rtl', nav_all: 'الكل',
+          hero_title: 'عالم مصمم بعناية، على مقاس قلب سعدية',
+          hero_subtitle: 'مساحة تجمع بين الوردي والأبيض، مقطوعات شوبان وبيتهوفن، قصائد بالبنغالية والإنجليزية، خرائط النجوم، وتفاصيل صغيرة تشبهكِ وحدكِ.',
+          btn_play_chopin: 'تشغيل البيانو الكلاسيكي', btn_explore_games: 'الألعاب والرسائل السرية',
+          age_label: 'العمر الحي منذ 5 سبتمبر 2009', bday_label: 'العد التنازلي لعيد ميلادها القادم (5 سبتمبر)',
+          unit_years: 'سنة', unit_months: 'شهر', unit_days: 'يوم', unit_hours: 'ساعة', unit_mins: 'دقيقة', unit_secs: 'ثانية',
+          app1_sub: 'مقاييس الجمال، الاشتياق، والإحصائيات الرسمية',
+          beauty_title: 'مقياس الجمال', beauty_btn: 'بدء قياس الجمال',
+          longing_title: 'حاسبة الاشتياق', longing_desc: 'اختاري عدد الدقائق منذ آخر مرة فكرتِ فيها:', longing_btn: 'تحليل الحالة',
+          app2_sub: 'أشياء تحبها، أحلامها، ومقترحات عشوائية ليومنا',
+          mem_colors_t: 'الوردي والأبيض وهيلو كيتي', mem_colors_d: 'الألوان التي تشبه هدوءها، مع تفاصيل هيلو كيتي والشوكولاتة الدافئة.',
+          mem_winter_t: 'الشتاء والزهور', mem_winter_d: 'تعشق فصل الشتاء، وتفرح بالزهور وكأنها ترى العالم يبتسم لها.',
+          mem_egypt_t: 'مصر واللغة العربية', mem_egypt_d: 'تحلم بزيارة مصر وتعلم العربية؛ شغفها بمصر يكبر لأن من تحب هناك.',
+          mem_books_t: 'الروايات، الأفلام، والحيوانات', mem_books_d: 'تحب القطط والكلاب، والروايات والأفلام عندما تهدأ ضغوط الامتحانات.',
+          picker_title: 'ماذا نفعل معاً اليوم؟', picker_desc: 'اضغطي لاختيار نشاط عشوائي يناسب مزاجكِ اليوم', picker_btn: 'اختر نشاطاً عشوائياً',
+          app3_sub: 'لانا ديل راي، الشعر البنغالي والإنجليزي، والأعمال الفنية',
+          click_next: 'اضغطي للتغيير',
+          app4_sub: 'خريطة السماء، القسم السينمائي، وأجمل بنت بـ 30 لغة',
+          app5_sub: 'أظرف عشوائية، شهادة رسمية، الزر الممنوع، وألعاب تفاعلية'
+        }
+      };
+
+      document.querySelectorAll('.lang-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const lang = btn.getAttribute('data-lang');
+          const pack = i18nDict[lang];
+          if (!pack) return;
+          document.documentElement.dir = pack.dir;
+          document.documentElement.lang = lang;
+          document.querySelectorAll('.lang-btn').forEach(b => {
+            b.classList.toggle('bg-white', b === btn);
+            b.classList.toggle('text-pink-700', b === btn);
+            b.classList.toggle('shadow-sm', b === btn);
+          });
+          document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if (pack[key]) el.textContent = pack[key];
+          });
+        });
+      });
+
+      // 6. App 1 Controls
+      document.getElementById('measureBeautyBtn').addEventListener('click', () => {
+        const card = document.getElementById('beautyMeterCard');
+        const label = document.getElementById('beautyPercentLabel');
+        const bar = document.getElementById('beautyBar');
+        const err = document.getElementById('beautyErrorBox');
+        const crack = document.getElementById('beautyCrackLayer');
+
+        err.classList.add('hidden');
+        crack.classList.add('hidden');
+        let pct = 100;
+        const timer = setInterval(() => {
+          pct += 45;
+          label.textContent = pct + '%';
+          if (pct >= 460) {
+            clearInterval(timer);
+            label.textContent = 'OVERFLOW';
+            bar.style.width = '100%';
+            card.classList.add('shake-glitch');
+            crack.classList.remove('hidden');
+            err.classList.remove('hidden');
+            setTimeout(() => card.classList.remove('shake-glitch'), 500);
+          }
+        }, 90);
+      });
+
+      const longingSlider = document.getElementById('longingSlider');
+      const longingVal = document.getElementById('longingMinutesVal');
+      longingSlider.addEventListener('input', () => {
+        longingVal.textContent = longingSlider.value + ' min';
+      });
+      document.getElementById('calcLongingBtn').addEventListener('click', () => {
+        document.getElementById('longingResult').textContent = 'الحالة خطيرة، يُنصح بالتفكير فيها أكثر.';
+      });
+
+      document.querySelectorAll('.quiz-saadia-opt').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('saadiaQuizRes').classList.remove('hidden');
+        });
+      });
+
+      document.getElementById('runCompBtn').addEventListener('click', () => {
+        const n1 = document.getElementById('compName1').value.trim() || 'Saadia';
+        const n2 = document.getElementById('compName2').value.trim() || 'Me';
+        const box = document.getElementById('compResult');
+        box.textContent = `Result between ${n1} and ${n2}: 100% — The algorithm refused to compute anything lower and retired for the day.`;
+        box.classList.remove('hidden');
+      });
+
+      // 7. Activity Picker
+      const activities = [
+        { text: 'Listen to Lana Del Rey with warm chocolate on a quiet winter evening', tag: 'MUSIC & COZY' },
+        { text: 'Learn 3 new Arabic words about stars, flowers, and Cairo', tag: 'ARABIC & EGYPT' },
+        { text: 'Read a comforting novel chapter or share a Bengali poem', tag: 'NOVEL & VERSE' },
+        { text: 'Browse adorable cat & dog photos and curate a pink-and-white bouquet', tag: 'FLOWERS & PETS' },
+        { text: 'Watch a classic film together once today\'s exam prep is done', tag: 'CINEMA' },
+        { text: 'Plan a future dream itinerary along the Nile in Egypt', tag: 'EGYPT TRIP' }
+      ];
+      let actIdx = 0;
+      document.getElementById('pickActivityBtn').addEventListener('click', () => {
+        actIdx = (actIdx + 1 + Math.floor(Math.random() * (activities.length - 1))) % activities.length;
+        const item = activities[actIdx];
+        document.getElementById('activityText').textContent = item.text;
+        document.getElementById('activityTag').textContent = item.tag;
+        const chip = document.createElement('span');
+        chip.className = 'text-[11px] px-2.5 py-1 rounded-full bg-pink-50 border border-pink-200 text-pink-800';
+        chip.textContent = item.tag;
+        const hist = document.getElementById('activityHistory');
+        if (hist.children.length >= 5) hist.removeChild(hist.firstChild);
+        hist.appendChild(chip);
+      });
+
+      // 8. Expanded Poetry, Lyrics & Art Prints
+      const lanaQuotes = [
+        { l: '"Will you still love me when I\'m no longer young and beautiful?"', s: 'Young and Beautiful' },
+        { l: '"Say yes to heaven, say yes to me."', s: 'Say Yes to Heaven' },
+        { l: '"There\'s things I wanna say to you, but I\'ll just let you live."', s: 'Cinnamon Girl' },
+        { l: '"Heaven is a place on earth with you."', s: 'Video Games' },
+        { l: '"When you know, you know."', s: 'Margaret' },
+        { l: '"Look at you kids with your vintage music, comin\' through satellites while cruisin\'."', s: 'Love' },
+        { l: '"I\'ve got a war in my mind, so I just ride."', s: 'Ride' },
+        { l: '"Darling, darling, darling, I fall to pieces when I\'m with you."', s: 'Cherry' }
+      ];
+      let lanaI = 0;
+      document.getElementById('lanaBox').addEventListener('click', () => {
+        lanaI = (lanaI + 1) % lanaQuotes.length;
+        document.getElementById('lanaLyric').textContent = lanaQuotes[lanaI].l;
+        document.getElementById('lanaSong').textContent = lanaQuotes[lanaI].s;
+      });
+
+      const bnPoems = [
+        { q: '"ভালোবাসি, ভালোবাসি—এই সুরে কাছে দূরে জলে স্থলে বাজায় বাঁশি।"', t: 'I love you, I love you — this melody plays across water and land.', a: 'Rabindranath Tagore' },
+        { q: '"তুমি আমার জীবনের সেই নীরব কবিতা, যা না বলেও সব বলে দেয়।"', t: 'You are that silent poem of my life that speaks everything unsaid.', a: 'Bengali Romantic Verse' },
+        { q: '"তোমার হাসিতেই যেন শীতের সকালে প্রথম রোদের উষ্ণতা লুকিয়ে থাকে।"', t: 'In your smile hides the first warmth of a winter morning sun.', a: 'Bengali Verse' },
+        { q: '"আকাশের সব তারা একসাথে মিলেও তোমার চোখের দীপ্তির সমান হয় না।"', t: 'Even all the stars together cannot match the light in your eyes.', a: 'Bengali Verse' },
+        { q: '"আমি তোমায় যত দেখি, ততই নতুন করে মুগ্ধ হই।"', t: 'The more I see you, the more I fall in wonder anew.', a: 'Kazi Nazrul Islam (inspired)' },
+        { q: '"বাংলার মুখ আমি দেখিয়াছি, তাই আমি পৃথিবীর রূপ খুঁজিতে যাই না আর।"', t: 'I have seen the face of Bengal; I search no more for the beauty of the earth.', a: 'Jibanananda Das' },
+        { q: '"সখা, ভালোবাসা কারে কয়? সে কি কেবলই যাতনাময়?"', t: 'Dear friend, what do they call love? Is it not a quiet wonder of the soul?', a: 'Rabindranath Tagore' }
+      ];
+      let bnI = 0;
+      document.getElementById('bengaliPoemBox').addEventListener('click', () => {
+        bnI = (bnI + 1) % bnPoems.length;
+        document.getElementById('bengaliQuote').textContent = bnPoems[bnI].q;
+        document.getElementById('bengaliQuoteTrans').textContent = bnPoems[bnI].t;
+        document.getElementById('bengaliAuthor').textContent = bnPoems[bnI].a;
+      });
+
+      const enPoems = [
+        { q: '"She walks in beauty, like the night / Of cloudless climes and starry skies."', a: 'Lord Byron' },
+        { q: '"I love you without knowing how, or when, or from where."', a: 'Pablo Neruda' },
+        { q: '"I carry your heart with me (I carry it in my heart)."', a: 'E. E. Cummings' },
+        { q: '"How do I love thee? Let me count the ways."', a: 'Elizabeth Barrett Browning' },
+        { q: '"If I had a flower for every time I thought of you, I could walk through my garden forever."', a: 'Alfred, Lord Tennyson' },
+        { q: '"A thing of beauty is a joy for ever: its loveliness increases."', a: 'John Keats' },
+        { q: '"Doubt thou the stars are fire; doubt that the sun doth move; but never doubt I love."', a: 'William Shakespeare' }
+      ];
+      let enI = 0;
+      document.getElementById('englishPoemBox').addEventListener('click', () => {
+        enI = (enI + 1) % enPoems.length;
+        document.getElementById('englishQuote').textContent = enPoems[enI].q;
+        document.getElementById('englishAuthor').textContent = enPoems[enI].a;
+      });
+
+      const classicSongs = [
+        { l: '"Fly me to the moon, let me play among the stars."', s: 'Frank Sinatra — Fly Me to the Moon' },
+        { l: '"Wise men say only fools rush in, but I can\'t help falling in love with you."', s: 'Elvis Presley — Can\'t Help Falling in Love' },
+        { l: '"L is for the way you look at me, O is for the only one I see."', s: 'Nat King Cole — L-O-V-E' },
+        { l: '"At last, my love has come along, my lonely days are over."', s: 'Etta James — At Last' },
+        { l: '"Hold me close and hold me fast, the magic spell you cast, this is la vie en rose."', s: 'Louis Armstrong — La Vie En Rose' },
+        { l: '"Something in the way she moves attracts me like no other lover."', s: 'The Beatles — Something' },
+        { l: '"What a wonderful world when I think of you."', s: 'Louis Armstrong — What a Wonderful World' }
+      ];
+      let csI = 0;
+      document.getElementById('classicSongBox').addEventListener('click', () => {
+        csI = (csI + 1) % classicSongs.length;
+        document.getElementById('classicLyric').textContent = classicSongs[csI].l;
+        document.getElementById('classicSongTitle').textContent = classicSongs[csI].s;
+      });
+
+      // Minimalist Art Prints
+      const artPrints = [
+        {
+          title: 'I. The Winter Rose',
+          en: '"Even in the quietest December frost, a single pink petal remembers how to bloom for you."',
+          bn: 'শীতের নীরব কুয়াশায়ও একটি গোলাপি পাপড়ি শুধু তোমার জন্যই ফুটে থাকে।',
+          fr: '« Même sous le givre de décembre, une rose se souvient de fleurir pour toi. »',
+          svg: `<svg viewBox="0 0 160 160" class="w-40 h-40" fill="none" stroke="#DB2777" stroke-width="1.6"><circle cx="80" cy="70" r="34" fill="rgba(251,207,232,0.35)" stroke="none"/><path d="M80 42c12 0 22 10 22 22s-10 22-22 22-22-10-22-22c0-8 5-15 12-19"/><path d="M80 50c7 0 13 6 13 14s-6 14-13 14-13-6-13-14"/><path d="M80 86v48M80 110c-14 0-22-8-24-16M80 118c14 0 22-8 24-16" stroke-linecap="round"/></svg>`
+        },
+        {
+          title: 'II. Nile & Crescent',
+          en: '"Between Dhaka and Cairo runs a quiet thread of starlight, waiting for your footsteps."',
+          bn: 'ঢাকা থেকে কায়রোর মাঝে তারার আলোর এক নীরব সেতু, তোমার অপেক্ষায়।',
+          fr: '« Entre Dacca et Le Caire court un fil d\'étoiles qui attend tes pas. »',
+          svg: `<svg viewBox="0 0 160 160" class="w-40 h-40" fill="none" stroke="#BE185D" stroke-width="1.6"><path d="M98 34a28 28 0 1 0 24 40 22 22 0 1 1-24-40z" fill="rgba(244,114,182,0.22)"/><path d="M30 120L65 65l35 55H30z" fill="rgba(255,255,255,0.7)"/><path d="M75 120l28-40 27 40H75z"/><path d="M22 132c20-6 38 6 58 0s38 6 58 0" stroke-linecap="round"/></svg>`
+        },
+        {
+          title: 'III. Nocturne Ribbon',
+          en: '"Like Chopin in E-flat major: delicate, poised, and impossible to forget."',
+          bn: 'শোপাঁর নকটার্নের মতোই স্নিগ্ধ, শান্ত এবং চিরস্মরণীয়।',
+          fr: '« Comme un nocturne de Chopin : délicat, pur et inoubliable. »',
+          svg: `<svg viewBox="0 0 160 160" class="w-40 h-40" fill="none" stroke="#DB2777" stroke-width="1.6"><path d="M80 76c-18-28-48-30-52-10-4 18 18 32 52 18 34 14 56 0 52-18-4-20-34-18-52 10z" fill="rgba(244,114,182,0.2)"/><circle cx="80" cy="80" r="8" fill="#EC4899" stroke="none"/><path d="M72 90c-10 18-22 30-34 36M88 90c10 18 22 30 34 36" stroke-linecap="round"/></svg>`
+        },
+        {
+          title: 'IV. Starlit Window',
+          en: '"If every soul owns a galaxy, yours is the only sky I ever want to wander."',
+          bn: 'প্রতিটি মানুষের যদি একটি ছায়াপথ থাকে, তবে তোমার আকাশেই আমি হারাতে চাই।',
+          fr: '« Si chaque âme possède une galaxie, la tienne est le seul ciel où je veux me perdre. »',
+          svg: `<svg viewBox="0 0 160 160" class="w-40 h-40" fill="none" stroke="#831843" stroke-width="1.6"><rect x="38" y="26" width="84" height="108" rx="42" fill="rgba(252,231,243,0.45)"/><path d="M80 26v108M38 82h84"/><path d="M60 52l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="#EC4899" stroke="none"/><path d="M102 64l1.5 4 4 1.5-4 1.5-1.5 4-1.5-4-4-1.5 4-1.5z" fill="#EC4899" stroke="none"/></svg>`
+        }
+      ];
+
+      function renderArtPrint(idx) {
+        const p = artPrints[idx];
+        document.getElementById('artCanvasFrame').innerHTML = p.svg;
+        document.getElementById('artTitle').textContent = p.title;
+        document.getElementById('artPoemEn').textContent = p.en;
+        document.getElementById('artPoemBn').textContent = p.bn;
+        document.getElementById('artPoemFr').textContent = p.fr;
+      }
+      renderArtPrint(0);
+
+      document.querySelectorAll('.art-tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.getAttribute('data-art'), 10);
+          document.querySelectorAll('.art-tab-btn').forEach(b => {
+            b.classList.toggle('btn-rose', b === btn);
+            b.classList.toggle('btn-pearl', b !== btn);
+          });
+          renderArtPrint(i);
+        });
+      });
+
+      // 9. Star Map & 30 Languages
+      const starCanvas = document.getElementById('starMapCanvas');
+      const starCtx = starCanvas.getContext('2d');
+      const specialStars = [
+        { rx: 0.2, ry: 0.35, label: 'نجمة الضحكة', desc: 'نجمة الضحكة: تضيء أي مكان بمجرد أن تبتسم سعدية.' },
+        { rx: 0.38, ry: 0.25, label: 'نجمة العيون', desc: 'نجمة العيون: تحكي قصصاً لا تنتهي من السحر والهدوء.' },
+        { rx: 0.5, ry: 0.5, label: 'نجمة سعدية', desc: 'نجمة سعدية: مركز المجرة التي تدور حولها كل النجوم.' },
+        { rx: 0.66, ry: 0.3, label: 'نجمة اللطف', desc: 'نجمة اللطف: تذكّر العالم بأن الرقة لا تزال موجودة.' },
+        { rx: 0.8, ry: 0.45, label: 'نجمة الدلع', desc: 'نجمة الدلع: التفصيلة التي تجعل كل شيء أجمل.' }
+      ];
+      const bgStars = Array.from({ length: 85 }, () => ({
+        rx: Math.random(), ry: Math.random(), r: 0.8 + Math.random() * 1.5, phase: Math.random() * Math.PI * 2
+      }));
+
+      function resizeStarMap() {
+        starCanvas.width = starCanvas.clientWidth;
+        starCanvas.height = starCanvas.clientHeight;
+      }
+      window.addEventListener('resize', resizeStarMap);
+      resizeStarMap();
+
+      function drawStars(t) {
+        const w = starCanvas.width, h = starCanvas.height;
+        starCtx.clearRect(0, 0, w, h);
+
+        bgStars.forEach(s => {
+          const alpha = 0.3 + 0.5 * Math.sin(t * 0.002 + s.phase);
+          starCtx.beginPath();
+          starCtx.arc(s.rx * w, s.ry * h, s.r, 0, Math.PI * 2);
+          starCtx.fillStyle = `rgba(255, 228, 240, ${alpha})`;
+          starCtx.fill();
+        });
+
+        starCtx.beginPath();
+        starCtx.strokeStyle = 'rgba(244, 114, 182, 0.32)';
+        starCtx.lineWidth = 1.2;
+        specialStars.forEach((st, idx) => {
+          const x = st.rx * w, y = st.ry * h;
+          if (idx === 0) starCtx.moveTo(x, y);
+          else starCtx.lineTo(x, y);
+        });
+        starCtx.stroke();
+
+        specialStars.forEach(st => {
+          const x = st.rx * w, y = st.ry * h;
+          const glow = starCtx.createRadialGradient(x, y, 1, x, y, 18);
+          glow.addColorStop(0, 'rgba(244, 114, 182, 0.95)');
+          glow.addColorStop(1, 'rgba(244, 114, 182, 0)');
+          starCtx.fillStyle = glow;
+          starCtx.beginPath();
+          starCtx.arc(x, y, 18, 0, Math.PI * 2);
+          starCtx.fill();
+
+          starCtx.beginPath();
+          starCtx.arc(x, y, 4.5, 0, Math.PI * 2);
+          starCtx.fillStyle = '#FFFFFF';
+          starCtx.fill();
+
+          starCtx.fillStyle = '#FBCFE8';
+          starCtx.font = '600 12px Tajawal, sans-serif';
+          starCtx.textAlign = 'center';
+          starCtx.fillText(st.label, x, y + 22);
+        });
+        requestAnimationFrame(drawStars);
+      }
+      requestAnimationFrame(drawStars);
+
+      starCanvas.addEventListener('click', (e) => {
+        const rect = starCanvas.getBoundingClientRect();
+        const cx = e.clientX - rect.left;
+        const cy = e.clientY - rect.top;
+        for (const st of specialStars) {
+          const sx = st.rx * starCanvas.width;
+          const sy = st.ry * starCanvas.height;
+          if (Math.hypot(cx - sx, cy - sy) < 32) {
+            document.getElementById('starTraitBox').textContent = st.desc;
+            break;
+          }
+        }
+      });
+
+      const thirtyLanguages = [
+        ['English', 'You are the most beautiful girl in history'],
+        ['বাংলা (Bengali)', 'তুমি ইতিহাসের সবচেয়ে সুন্দরী মেয়ে'],
+        ['Français', 'Tu es la plus belle fille de l\'histoire'],
+        ['العربية', 'أنتِ أجمل بنت في التاريخ'],
+        ['Español', 'Eres la chica más hermosa de la historia'],
+        ['Italiano', 'Sei la ragazza più bella della storia'],
+        ['Deutsch', 'Du bist das schönste Mädchen der Geschichte'],
+        ['Português', 'Você é a garota mais linda da história'],
+        ['Türkçe', 'Tarihteki en güzel kız sensin'],
+        ['日本語 (Japanese)', 'あなたは歴史上最も美しい女の子です'],
+        ['한국어 (Korean)', '당신은 역사상 가장 아름다운 소녀입니다'],
+        ['中文 (Chinese)', '你是历史上最美丽的女孩'],
+        ['हिन्दी (Hindi)', 'तुम इतिहास की सबसे खूबसूरत लड़की हो'],
+        ['اردو (Urdu)', 'تم تاریخ کی سب سے خوبصورت لڑکی ہو'],
+        ['فارسی (Persian)', 'تو زیباترین دختر تاریخ هستی'],
+        ['Русский', 'Ты самая красивая девушка в истории'],
+        ['Ελληνικά', 'Είσαι το πιο όμορφο κορίτσι στην ιστορία'],
+        ['Nederlands', 'Jij bent het mooiste meisje in de geschiedenis'],
+        ['Svenska', 'Du är den vackraste tjejen i historien'],
+        ['Norsk', 'Du er den vakreste jenta i historien'],
+        ['Suomi', 'Olet historian kaunein tyttö'],
+        ['Polski', 'Jesteś najpiękniejszą dziewczyną w historii'],
+        ['Bahasa Indonesia', 'Kamu adalah gadis tercantik dalam sejarah'],
+        ['Bahasa Melayu', 'Awak adalah gadis paling cantik dalam sejarah'],
+        ['Kiswahili', 'Wewe ni msichana mrembo zaidi katika historia'],
+        ['ภาษาไทย (Thai)', 'คุณคือผู้หญิงที่สวยที่สุดในประวัติศาสตร์'],
+        ['Tiếng Việt', 'Em là cô gái xinh đẹp nhất trong lịch sử'],
+        ['Latina', 'Tu es pulcherrima puella in historia'],
+        ['Gaeilge', 'Is tusa an cailín is áille sa stair'],
+        ['Català', 'Ets la noia més bonica de la història']
+      ];
+
+      const langGrid = document.getElementById('thirtyLangGrid');
+      function renderLanguages(filter = '') {
+        langGrid.innerHTML = '';
+        thirtyLanguages
+          .filter(([l, t]) => l.toLowerCase().includes(filter) || t.toLowerCase().includes(filter))
+          .forEach(([lang, text], i) => {
+            const div = document.createElement('div');
+            div.className = 'os-card p-3.5 text-start';
+            div.innerHTML = `<div class="text-[11px] font-bold text-pink-600 mb-1">${i + 1}. ${lang}</div><div class="text-xs font-semibold text-pink-950">${text}</div>`;
+            langGrid.appendChild(div);
+          });
+      }
+      renderLanguages();
+      document.getElementById('langSearchInput').addEventListener('input', (e) => {
+        renderLanguages(e.target.value.trim().toLowerCase());
+      });
+
+      // 10. Envelopes, Forbidden Button, Mini-Games
+      const envelopeMessages = [
+        'لو كان للجمال وطن، كنتِ عاصمته.',
+        'أنا مش محتاج أشوف القمر النهارده، أنا عارف إنه مش هيكسب.',
+        'فيه ناس بتعدي في حياتنا، وفيه ناس بتغير تعريف الحياة نفسها.',
+        'لو كنتِ قصيدة، كنت هخاف أخلصها عشان متخلصيش مني.'
+      ];
+      let envIdx = -1;
+      document.getElementById('openEnvelopeBtn').addEventListener('click', () => {
+        envIdx = (envIdx + 1) % envelopeMessages.length;
+        document.getElementById('envelopePaper').textContent = `"${envelopeMessages[envIdx]}"`;
+      });
+
+      document.getElementById('forbiddenBtn').addEventListener('click', () => {
+        document.getElementById('forbiddenMsg').classList.remove('hidden');
+      });
+
+      const gifts = [
+        'An endless bouquet of pink and white roses with warm winter chocolate.',
+        'A future ticket to Egypt, a quiet walk by the Nile, and your first Arabic lessons.',
+        'A Chopin nocturne playing softly, with one truth: you are the loveliest coincidence in the universe.'
+      ];
+      document.querySelectorAll('.gift-box-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const i = parseInt(btn.getAttribute('data-gift'), 10);
+          document.getElementById('giftMessageBox').textContent = gifts[i];
+        });
+      });
+
+      document.querySelectorAll('.beauty-guess-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const choice = btn.getAttribute('data-beauty-choice');
+          const res = document.getElementById('beautyGuessResult');
+          if (choice === 'saadia') {
+            res.textContent = '100% Correct: Saadia wins unanimously over the moon, stars, and roses.';
+            if (window.confetti) confetti({ particleCount: 45, spread: 50, origin: { y: 0.7 } });
+          } else {
+            res.textContent = 'Lost gracefully to Saadia — try another choice.';
+          }
+        });
+      });
+
+      const hCanvas = document.getElementById('heartsGameCanvas');
+      const hCtx = hCanvas.getContext('2d');
+      let gameHearts = [];
+      let heartScore = 0;
+      let gameActive = false;
+      let gameRaf = null;
+
+      function resizeHeartCanvas() {
+        hCanvas.width = hCanvas.clientWidth;
+        hCanvas.height = hCanvas.clientHeight;
+      }
+      window.addEventListener('resize', resizeHeartCanvas);
+      resizeHeartCanvas();
+
+      function drawVectorHeart(ctx, x, y, size, color) {
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.beginPath();
+        ctx.moveTo(0, size * 0.3);
+        ctx.bezierCurveTo(-size, -size * 0.4, -size * 0.6, -size, 0, -size * 0.35);
+        ctx.bezierCurveTo(size * 0.6, -size, size, -size * 0.4, 0, size * 0.3);
+        ctx.fillStyle = color;
+        ctx.fill();
+        ctx.restore();
+      }
+
+      function spawnHeart() {
+        gameHearts.push({
+          x: 24 + Math.random() * Math.max(40, hCanvas.width - 48),
+          y: hCanvas.height + 20,
+          vy: 1.2 + Math.random() * 1.6,
+          size: 16 + Math.random() * 10,
+          color: Math.random() > 0.5 ? '#EC4899' : '#BE185D'
+        });
+      }
+
+      function loopHeartsGame() {
+        if (!gameActive) return;
+        hCtx.clearRect(0, 0, hCanvas.width, hCanvas.height);
+        if (Math.random() < 0.05 && gameHearts.length < 10) spawnHeart();
+        gameHearts = gameHearts.filter(h => h.y > -30);
+        gameHearts.forEach(h => {
+          h.y -= h.vy;
+          drawVectorHeart(hCtx, h.x, h.y, h.size, h.color);
+        });
+        gameRaf = requestAnimationFrame(loopHeartsGame);
+      }
+
+      document.getElementById('startHeartsGameBtn').addEventListener('click', () => {
+        cancelAnimationFrame(gameRaf);
+        heartScore = 0;
+        document.getElementById('heartScore').textContent = '0';
+        gameHearts = [];
+        gameActive = true;
+        spawnHeart();
+        spawnHeart();
+        loopHeartsGame();
+      });
+
+      hCanvas.addEventListener('click', (e) => {
+        if (!gameActive) return;
+        const rect = hCanvas.getBoundingClientRect();
+        const cx = e.clientX - rect.left;
+        const cy = e.clientY - rect.top;
+        for (let i = gameHearts.length - 1; i >= 0; i--) {
+          const h = gameHearts[i];
+          if (Math.hypot(cx - h.x, cy - (h.y - h.size * 0.2)) < h.size + 10) {
+            gameHearts.splice(i, 1);
+            heartScore++;
+            document.getElementById('heartScore').textContent = heartScore;
+            if (rhSynth && window.Tone) rhSynth.triggerAttackRelease('C6', '16n');
+            break;
+          }
+        }
+      });
+
+      // 11. Finale & Secrets
+      document.querySelectorAll('.finale-q-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          document.getElementById('finaleAnswerBox').classList.remove('hidden');
+        });
+      });
+
+      let nameClicks = 0;
+      document.getElementById('secretNameBtn').addEventListener('click', () => {
+        nameClicks++;
+        if (nameClicks >= 7) {
+          nameClicks = 0;
+          document.getElementById('secret7Modal').classList.remove('hidden');
+        }
+      });
+      document.getElementById('closeSecret7Btn').addEventListener('click', () => {
+        document.getElementById('secret7Modal').classList.add('hidden');
+      });
+
+      let idleTimer = null;
+      function resetIdleTimer() {
+        clearTimeout(idleTimer);
+        idleTimer = setTimeout(() => {
+          document.getElementById('idleRoseModal').classList.remove('hidden');
+        }, 30000);
+      }
+      ['mousemove', 'keydown', 'click', 'touchstart'].forEach(ev => {
+        document.addEventListener(ev, resetIdleTimer, { passive: true });
+      });
+      resetIdleTimer();
+      document.getElementById('closeIdleRoseBtn').addEventListener('click', () => {
+        document.getElementById('idleRoseModal').classList.add('hidden');
+        resetIdleTimer();
+      });
+
+      const fullBengaliPoem = `আমি বহু বছর ধরে শব্দের কাছে আশ্রয় চেয়েছি,
+অক্ষরের ভেতর খুঁজেছি তোমার মুখের মানচিত্র।
+কিন্তু প্রতিটি কবিতা শেষ হওয়ার আগে বুঝেছি,
+তোমাকে বর্ণনা করা মানে সমুদ্রকে শেখানো গভীরতা।
+তোমার নাম উচ্চারণ করলে সময় থমকে দাঁড়ায়,
+ঘড়ির কাঁটাও যেন ভুলে যায় তার কর্তব্য।
+মৃত নক্ষত্রেরা আবার আলো ছড়াতে চায়,
+যখন রাতের নিস্তব্ধতায় ভেসে আসে তোমার নাম।
+জানো সাদিয়া, আমি তোমাকে ভালোবাসি বলব না,
+কারণ ভালোবাসা শব্দটি তোমার কাছে বড়ই ছোট।
+আমি বরং বলব, আমার সমস্ত অস্তিত্বের ভেতরে,
+তুমি সেই সত্য, যার সামনে ঈশ্বরও নীরব হোক।
+যদি কোনোদিন পৃথিবী তার সমস্ত রং হারায়,
+যদি আকাশ ভুলে যায় নীল হওয়ার ইতিহাস,
+তবুও তোমার চোখের স্মৃতি থেকে যাবে অমলিন,
+কারণ কিছু সৌন্দর্য সৃষ্টি হয় না—সেগুলোই সৃষ্টি করে বিশ্বব্রহ্মাণ্ড।
+আর যদি মৃত্যুর পরেও কোনো কবিতা বেঁচে থাকে,
+তবে তার শেষ পঙ্‌ক্তিতে শুধু তোমার নাম লিখব।
+যুগের পর যুগ মানুষ পড়বে সেই অমর পঙ্‌ক্তি,
+আর ভাববে—কোন নারীকে ভালোবেসে একজন কবি
+নিজের সমস্ত ভাষা হারিয়ে ফেলেছিল?
+সাদিয়া, তুমি আমার কবিতার বিষয় নও,
+তুমি সেই অসমাপ্ত কবিতা,
+যার শেষ লিখতে গিয়ে
+পৃথিবীর সব কবির কলম থেমে যায়।`;
+
+      let poemTimer = null;
+      document.getElementById('lastSurpriseBtn').addEventListener('click', () => {
+        const modal = document.getElementById('lastSurpriseModal');
+        const container = document.getElementById('gradualPoemContainer');
+        modal.classList.remove('hidden');
+        container.innerHTML = '';
+        if (!isPlaying) startMusic();
+
+        const lines = fullBengaliPoem.split('\n');
+        const spans = [];
+        lines.forEach(line => {
+          const lineDiv = document.createElement('div');
+          lineDiv.className = 'mb-1.5';
+          line.split(' ').forEach(word => {
+            const wSpan = document.createElement('span');
+            wSpan.className = 'poem-word';
+            wSpan.textContent = word;
+            lineDiv.appendChild(wSpan);
+            spans.push(wSpan);
+          });
+          container.appendChild(lineDiv);
+        });
+
+        clearInterval(poemTimer);
+        let idx = 0;
+        poemTimer = setInterval(() => {
+          if (idx >= spans.length) {
+            clearInterval(poemTimer);
+            return;
+          }
+          spans[idx].classList.add('visible');
+          idx++;
+        }, 140);
+      });
+
+      document.getElementById('closeLastSurpriseBtn').addEventListener('click', () => {
+        clearInterval(poemTimer);
+        document.getElementById('lastSurpriseModal').classList.add('hidden');
+      });
+    });
+  </script>
+</body>
+</html>
